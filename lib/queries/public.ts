@@ -44,7 +44,9 @@ export async function getCabang(): Promise<Cabang[]> {
   return query<Cabang>(
     `select cabang_id, edisi_id, nama_cabang, kategori,
             biaya_daftar::text, kuota_tim, min_anggota, maks_anggota,
-            batas_daftar::text, terdaftar, sisa_kuota
+            batas_daftar::text,
+            terdaftar::int as terdaftar,
+            sisa_kuota::int as sisa_kuota
        from v_sisa_kuota
       order by cabang_id`,
   );
