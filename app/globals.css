@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pine: #081c15;
+  --color-forest: #1b4332;
+  --color-hunter: #2d6a4f;
+  --color-emerald-action: #40916c;
+  --color-mint: #52b788;
+  --color-soft-mint: #74c69d;
+  --color-pale-sage: #b7e4c7;
+  --color-mist: #d8f3dc;
+  --color-crisp: #f7fbf8;
+
+  --color-amber-text: #b45309;
+  --color-amber-bg: #fef3c7;
+  --color-terra-text: #b93815;
+  --color-terra-bg: #fdece8;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-ui: 8px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-crisp);
+    color: var(--color-pine);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background-color: #fff;
+    border: 1px solid var(--color-pale-sage);
+    border-radius: var(--radius-ui);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f7fbf8;
+}
+::-webkit-scrollbar-thumb {
+  background: #b7e4c7;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #74c69d;
+}

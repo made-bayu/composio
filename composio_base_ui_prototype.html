@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Composio — Compete. Compose. Commit.</title>
+
+  <!-- Google Fonts: Bricolage Grotesque (Display), Plus Jakarta Sans (UI), JetBrains Mono (Structured Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: '#081C15',
+            forest: '#1B4332',
+            hunter: '#2D6A4F',
+            emeraldAction: '#40916C',
+            mint: '#52B788',
+            softMint: '#74C69D',
+            paleSage: '#B7E4C7',
+            mist: '#D8F3DC',
+            crisp: '#F7FBF8',
+            amberText: '#B45309',
+            amberBg: '#FEF3C7',
+            terraText: '#B93815',
+            terraBg: '#FDECE8',
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          borderRadius: {
+            ui: '8px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --pine: #081C15;
+      --forest: #1B4332;
+      --hunter: #2D6A4F;
+      --emerald-action: #40916C;
+      --mint: #52B788;
+      --pale-sage: #B7E4C7;
+      --mist: #D8F3DC;
+      --crisp: #F7FBF8;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--crisp);
+      color: var(--pine);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+    }
+
+    .font-mono-data {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle architectural focus ring */
+    *:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7FBF8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B7E4C7;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #74C69D;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-paleSage">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Replaceable Logo Slot -->
+      <button onclick="switchRole('publik')" class="flex items-center gap-3 text-left group">
+        <div class="w-9 h-9 rounded-ui bg-pine text-mist flex items-center justify-center border border-hunter shrink-0" title="Slot Logo Composio — ganti SVG ini dengan logo Anda">
+          <!-- Minimalist Botanical-Code Placeholder Mark -->
+          <svg class="w-5 h-5 text-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21V9" />
+            <path d="M12 9C12 5 15.5 3 19 3C19 6.5 17 10 12 10" />
+            <path d="M12 13C12 9.5 8.5 7.5 5 7.5C5 11 7 14 12 14" />
+            <path d="M7 21h10" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-bold text-lg leading-none text-pine tracking-tight">Composio</div>
+          <div class="text-xs text-hunter font-medium mt-0.5">Compete. Compose. Commit.</div>
+        </div>
+      </button>
+
+      <!-- Role Switcher (Demo Mode) -->
+      <nav aria-label="Pilih Peran Pengguna" class="flex items-center bg-crisp border border-paleSage p-1 rounded-ui overflow-x-auto max-w-full">
+        <button data-role-btn="publik" onclick="switchRole('publik')" class="role-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-[6px] transition-colors whitespace-nowrap">Publik</button>
+        <button data-role-btn="peserta" onclick="switchRole('peserta')" class="role-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-[6px] transition-colors whitespace-nowrap">Peserta</button>
+        <button data-role-btn="juri" onclick="switchRole('juri')" class="role-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-[6px] transition-colors whitespace-nowrap">Juri</button>
+        <button data-role-btn="panitia" onclick="switchRole('panitia')" class="role-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-[6px] transition-colors whitespace-nowrap">Panitia</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main id="app-root" class="flex-1"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-paleSage mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-hunter">
+      <div>
+        <span class="font-semibold text-pine">Composio 2026</span> · Departemen Teknik Informatika, FTEIC — Institut Teknologi Sepuluh Nopember
+      </div>
+      <div class="font-mono-data text-hunter">
+        Schema: 16 Tabel · PostgreSQL / Supabase Ready
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-[calc(100vw-2.5rem)]"></div>
+
+  <!-- MODAL CONTAINER (For Bukti Pembayaran Preview) -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-pine/60 backdrop-blur-xs flex items-center justify-center p-4"></div>
+
+  <script>
+    // =========================================================================
+    // 1. IN-MEMORY DATABASE (100% Aligned with 16-Table PostgreSQL Schema)
+    //    Siap diganti dengan fetch() ke API lokal PostgreSQL / Supabase Client
+    // =========================================================================
+    const DB = {
+      departemen: [
+        { departemen_id: 1, nama_departemen: 'Teknik Informatika', fakultas: 'FTEIC' },
+        { departemen_id: 2, nama_departemen: 'Rekayasa Kecerdasan Artifisial', fakultas: 'FTEIC' },
+        { departemen_id: 3, nama_departemen: 'Sistem Informasi', fakultas: 'FTEIC' },
+        { departemen_id: 4, nama_departemen: 'Teknik Elektro', fakultas: 'FTEIC' },
+        { departemen_id: 5, nama_departemen: 'Statistika', fakultas: 'FSAD' },
+      ],
+
+      mahasiswa: [
+        { nrp: '5054261003', departemen_id: 2, nama_lengkap: 'I Gusti Made Bayu Diatmika', email: 'bayu.diatmika@student.its.ac.id', no_hp: '081234560003', angkatan: 2024 },
+        { nrp: '5054261012', departemen_id: 2, nama_lengkap: 'Jason Wijaya', email: 'jason.wijaya@student.its.ac.id', no_hp: '081234560012', angkatan: 2024 },
+        { nrp: '5054261016', departemen_id: 2, nama_lengkap: 'Faturrahman Syarif', email: 'faturrahman.s@student.its.ac.id', no_hp: '081234560016', angkatan: 2024 },
+        { nrp: '5054261024', departemen_id: 2, nama_lengkap: 'Muhammad Nadhif Taufik', email: 'nadhif.taufik@student.its.ac.id', no_hp: '081234560024', angkatan: 2024 },
+        { nrp: '5054261030', departemen_id: 2, nama_lengkap: 'Fakhri Ismail Rayhannuha', email: 'fakhri.ismail@student.its.ac.id', no_hp: '081234560030', angkatan: 2024 },
+        { nrp: '5025241011', departemen_id: 1, nama_lengkap: 'Aulia Rahmawati', email: 'aulia.rahma@student.its.ac.id', no_hp: '081355661011', angkatan: 2024 },
+        { nrp: '5025241042', departemen_id: 1, nama_lengkap: 'Bagas Prakoso', email: 'bagas.prakoso@student.its.ac.id', no_hp: '081355661042', angkatan: 2024 },
+        { nrp: '5025231088', departemen_id: 1, nama_lengkap: 'Citra Kusuma Dewi', email: 'citra.kusuma@student.its.ac.id', no_hp: '081355661088', angkatan: 2023 },
+        { nrp: '5026241009', departemen_id: 3, nama_lengkap: 'Dimas Pratama Putra', email: 'dimas.pratama@student.its.ac.id', no_hp: '081299881009', angkatan: 2024 },
+        { nrp: '5026231055', departemen_id: 3, nama_lengkap: 'Eka Safitri', email: 'eka.safitri@student.its.ac.id', no_hp: '081299881055', angkatan: 2023 },
+        { nrp: '5022241019', departemen_id: 4, nama_lengkap: 'Farhan Hakim', email: 'farhan.hakim@student.its.ac.id', no_hp: '081511221019', angkatan: 2024 },
+        { nrp: '5003241077', departemen_id: 5, nama_lengkap: 'Gita Larasati', email: 'gita.larasati@student.its.ac.id', no_hp: '081511221077', angkatan: 2024 },
+        { nrp: '5003231033', departemen_id: 5, nama_lengkap: 'Hendra Wijaya', email: 'hendra.w@student.its.ac.id', no_hp: '081511221033', angkatan: 2023 },
+        { nrp: '5025251004', departemen_id: 1, nama_lengkap: 'Indira Putri', email: 'indira.putri@student.its.ac.id', no_hp: '081344551004', angkatan: 2025 },
+      ],
+
+      edisi: [
+        { edisi_id: 1, tahun: 2026, tema: 'Algorithmic Roots, Resilient Systems', tgl_mulai: '2026-11-12', tgl_selesai: '2026-11-28' },
+      ],
+
+      cabang_lomba: [
+        { cabang_id: 1, edisi_id: 1, nama_cabang: 'Competitive Programming', kategori: 'competitive_programming', biaya_daftar: 75000, kuota_tim: 5, min_anggota: 1, maks_anggota: 3, batas_daftar: '2026-12-20' },
+        { cabang_id: 2, edisi_id: 1, nama_cabang: 'Capture The Flag', kategori: 'ctf', biaya_daftar: 75000, kuota_tim: 20, min_anggota: 2, maks_anggota: 3, batas_daftar: '2026-12-20' },
+        { cabang_id: 3, edisi_id: 1, nama_cabang: 'Hackathon', kategori: 'hackathon', biaya_daftar: 100000, kuota_tim: 15, min_anggota: 2, maks_anggota: 4, batas_daftar: '2026-12-20' },
+        { cabang_id: 4, edisi_id: 1, nama_cabang: 'Data Science', kategori: 'data_science', biaya_daftar: 100000, kuota_tim: 15, min_anggota: 2, maks_anggota: 3, batas_daftar: '2026-12-20' },
+      ],
+
+      bahasa_pemrograman: [
+        { bahasa_id: 1, nama_bahasa: 'C++', versi: '20' },
+        { bahasa_id: 2, nama_bahasa: 'Python', versi: '3.12' },
+        { bahasa_id: 3, nama_bahasa: 'Java', versi: '21' },
+        { bahasa_id: 4, nama_bahasa: 'Rust', versi: '1.80' },
+        { bahasa_id: 5, nama_bahasa: 'TypeScript', versi: '5.5' },
+        { bahasa_id: 6, nama_bahasa: 'Go', versi: '1.23' },
+      ],
+
+      cabang_bahasa: [
+        // CP: C++, Python, Java, Rust
+        { cabang_id: 1, bahasa_id: 1 }, { cabang_id: 1, bahasa_id: 2 }, { cabang_id: 1, bahasa_id: 3 }, { cabang_id: 1, bahasa_id: 4 },
+        // CTF: Python, C++, Go
+        { cabang_id: 2, bahasa_id: 2 }, { cabang_id: 2, bahasa_id: 1 }, { cabang_id: 2, bahasa_id: 6 },
+        // Hackathon: TypeScript, Python, Go, Java
+        { cabang_id: 3, bahasa_id: 5 }, { cabang_id: 3, bahasa_id: 2 }, { cabang_id: 3, bahasa_id: 6 }, { cabang_id: 3, bahasa_id: 3 },
+        // Data Science: Python, Rust
+        { cabang_id: 4, bahasa_id: 2 }, { cabang_id: 4, bahasa_id: 4 },
+      ],
+
+      tim: [
+        { tim_id: 1, cabang_id: 1, ketua_nrp: '5054261003', nama_tim: 'SegTreeRoots', tgl_daftar: '2026-11-01 09:15:00' },
+        { tim_id: 2, cabang_id: 1, ketua_nrp: '5025241011', nama_tim: 'GreedyPine', tgl_daftar: '2026-11-02 14:22:00' },
+        { tim_id: 3, cabang_id: 1, ketua_nrp: '5026241009', nama_tim: 'NullPointers', tgl_daftar: '2026-11-03 11:05:00' },
+        { tim_id: 4, cabang_id: 2, ketua_nrp: '5025231088', nama_tim: 'ZeroDayITS', tgl_daftar: '2026-11-02 16:40:00' },
+        { tim_id: 5, cabang_id: 3, ketua_nrp: '5054261024', nama_tim: 'CanopyBuild', tgl_daftar: '2026-11-03 08:30:00' },
+        { tim_id: 6, cabang_id: 3, ketua_nrp: '5026231055', nama_tim: 'GreenMesh', tgl_daftar: '2026-11-04 10:12:00' },
+        { tim_id: 7, cabang_id: 4, ketua_nrp: '5003241077', nama_tim: 'ForestGAN', tgl_daftar: '2026-11-04 13:50:00' },
+      ],
+
+      anggota_tim: [
+        // Tim 1 (CP)
+        { tim_id: 1, nrp: '5054261003', cabang_id: 1 },
+        { tim_id: 1, nrp: '5054261012', cabang_id: 1 },
+        { tim_id: 1, nrp: '5054261016', cabang_id: 1 },
+        // Tim 2 (CP)
+        { tim_id: 2, nrp: '5025241011', cabang_id: 1 },
+        { tim_id: 2, nrp: '5025241042', cabang_id: 1 },
+        // Tim 3 (CP)
+        { tim_id: 3, nrp: '5026241009', cabang_id: 1 },
+        { tim_id: 3, nrp: '5022241019', cabang_id: 1 },
+        // Tim 4 (CTF)
+        { tim_id: 4, nrp: '5025231088', cabang_id: 2 },
+        { tim_id: 4, nrp: '5054261030', cabang_id: 2 },
+        // Tim 5 (Hackathon)
+        { tim_id: 5, nrp: '5054261024', cabang_id: 3 },
+        { tim_id: 5, nrp: '5054261030', cabang_id: 3 },
+        { tim_id: 5, nrp: '5054261003', cabang_id: 3 },
+        // Tim 6 (Hackathon)
+        { tim_id: 6, nrp: '5026231055', cabang_id: 3 },
+        { tim_id: 6, nrp: '5022241019', cabang_id: 3 },
+        // Tim 7 (Data Science)
+        { tim_id: 7, nrp: '5003241077', cabang_id: 4 },
+        { tim_id: 7, nrp: '5003231033', cabang_id: 4 },
+      ],
+
+      pembayaran: [
+        { pembayaran_id: 1, tim_id: 1, jumlah: 75000, metode: 'va', bukti_url: 'https://bukti.composio.its.ac.id/inv-001.png', status: 'terverifikasi', tgl_bayar: '2026-11-01 10:05:00' },
+        { pembayaran_id: 2, tim_id: 2, jumlah: 75000, metode: 'transfer', bukti_url: 'https://bukti.composio.its.ac.id/inv-002.png', status: 'terverifikasi', tgl_bayar: '2026-11-02 15:10:00' },
+        { pembayaran_id: 3, tim_id: 3, jumlah: 75000, metode: 'e-wallet', bukti_url: 'https://bukti.composio.its.ac.id/inv-003-err.png', status: 'ditolak', tgl_bayar: '2026-11-03 11:30:00' },
+        { pembayaran_id: 4, tim_id: 4, jumlah: 75000, metode: 'va', bukti_url: 'https://bukti.composio.its.ac.id/inv-004.png', status: 'terverifikasi', tgl_bayar: '2026-11-02 17:00:00' },
+        { pembayaran_id: 5, tim_id: 5, jumlah: 100000, metode: 'transfer', bukti_url: 'https://bukti.composio.its.ac.id/inv-005.png', status: 'terverifikasi', tgl_bayar: '2026-11-03 09:00:00' },
+        { pembayaran_id: 6, tim_id: 6, jumlah: 100000, metode: 'e-wallet', bukti_url: 'https://bukti.composio.its.ac.id/inv-006.png', status: 'menunggu', tgl_bayar: '2026-11-04 11:20:00' },
+        { pembayaran_id: 7, tim_id: 7, jumlah: 100000, metode: 'va', bukti_url: 'https://bukti.composio.its.ac.id/inv-007.png', status: 'terverifikasi', tgl_bayar: '2026-11-04 14:15:00' },
+      ],
+
+      tahap: [
+        { tahap_id: 1, cabang_id: 1, nama_tahap: 'Penyisihan', urutan: 1, tgl_pelaksanaan: '2026-11-14' },
+        { tahap_id: 2, cabang_id: 1, nama_tahap: 'Final', urutan: 2, tgl_pelaksanaan: '2026-11-28' },
+        { tahap_id: 3, cabang_id: 2, nama_tahap: 'Penyisihan', urutan: 1, tgl_pelaksanaan: '2026-11-15' },
+        { tahap_id: 4, cabang_id: 2, nama_tahap: 'Final', urutan: 2, tgl_pelaksanaan: '2026-11-28' },
+        { tahap_id: 5, cabang_id: 3, nama_tahap: 'Pengumpulan Prototipe', urutan: 1, tgl_pelaksanaan: '2026-11-20' },
+        { tahap_id: 6, cabang_id: 3, nama_tahap: 'Demo Final', urutan: 2, tgl_pelaksanaan: '2026-11-28' },
+        { tahap_id: 7, cabang_id: 4, nama_tahap: 'Pemodelan', urutan: 1, tgl_pelaksanaan: '2026-11-21' },
+      ],
+
+      partisipasi_tahap: [
+        { partisipasi_id: 1, tim_id: 1, tahap_id: 1, status: 'lolos' },
+        { partisipasi_id: 2, tim_id: 2, tahap_id: 1, status: 'berjalan' },
+        { partisipasi_id: 3, tim_id: 3, tahap_id: 1, status: 'gugur' },
+        { partisipasi_id: 4, tim_id: 1, tahap_id: 2, status: 'berjalan' },
+        { partisipasi_id: 5, tim_id: 4, tahap_id: 3, status: 'berjalan' },
+        { partisipasi_id: 6, tim_id: 5, tahap_id: 5, status: 'berjalan' },
+        { partisipasi_id: 7, tim_id: 6, tahap_id: 5, status: 'berjalan' },
+        { partisipasi_id: 8, tim_id: 7, tahap_id: 7, status: 'berjalan' },
+      ],
+
+      submisi: [
+        { submisi_id: 1, partisipasi_id: 1, bahasa_id: 1, kode_soal: 'A', waktu_submit: '2026-11-14 09:12:04', verdict: 'AC', repo_url: null },
+        { submisi_id: 2, partisipasi_id: 1, bahasa_id: 1, kode_soal: 'B', waktu_submit: '2026-11-14 09:38:19', verdict: 'WA', repo_url: null },
+        { submisi_id: 3, partisipasi_id: 1, bahasa_id: 1, kode_soal: 'B', waktu_submit: '2026-11-14 09:45:51', verdict: 'AC', repo_url: null },
+        { submisi_id: 4, partisipasi_id: 1, bahasa_id: 2, kode_soal: 'C', waktu_submit: '2026-11-14 10:21:10', verdict: 'AC', repo_url: null },
+        { submisi_id: 5, partisipasi_id: 2, bahasa_id: 2, kode_soal: 'A', waktu_submit: '2026-11-14 09:18:30', verdict: 'AC', repo_url: null },
+        { submisi_id: 6, partisipasi_id: 2, bahasa_id: 3, kode_soal: 'B', waktu_submit: '2026-11-14 09:59:11', verdict: 'TLE', repo_url: null },
+        { submisi_id: 7, partisipasi_id: 2, bahasa_id: 1, kode_soal: 'B', waktu_submit: '2026-11-14 10:14:02', verdict: 'AC', repo_url: null },
+        { submisi_id: 8, partisipasi_id: 3, bahasa_id: 2, kode_soal: 'A', waktu_submit: '2026-11-14 10:40:00', verdict: 'RE', repo_url: null },
+        { submisi_id: 9, partisipasi_id: 5, bahasa_id: 2, kode_soal: 'WEB-01', waktu_submit: '2026-11-15 10:05:12', verdict: 'AC', repo_url: null },
+        { submisi_id: 10, partisipasi_id: 5, bahasa_id: 6, kode_soal: 'PWN-02', waktu_submit: '2026-11-15 11:20:44', verdict: 'AC', repo_url: null },
+        { submisi_id: 11, partisipasi_id: 6, bahasa_id: 5, kode_soal: null, waktu_submit: '2026-11-20 18:10:00', verdict: 'AC', repo_url: 'https://github.com/canopybuild/composio-2026' },
+        { submisi_id: 12, partisipasi_id: 7, bahasa_id: 6, kode_soal: null, waktu_submit: '2026-11-20 19:45:00', verdict: 'AC', repo_url: 'https://github.com/greenmesh-its/smart-grid' },
+        { submisi_id: 13, partisipasi_id: 8, bahasa_id: 2, kode_soal: null, waktu_submit: '2026-11-21 16:30:00', verdict: 'AC', repo_url: 'https://github.com/forestgan/wildfire-forecast' },
+      ],
+
+      juri: [
+        { juri_id: 1, nama_juri: 'Dr. Shintami Chusnul Hidayati', email: 'shintami@its.ac.id', asal: 'dosen', keahlian: 'Artificial Intelligence & Data Science' },
+        { juri_id: 2, nama_juri: 'Raka Mahendra, S.Kom.', email: 'raka.mahendra@tokopedia.com', asal: 'alumni', keahlian: 'Distributed Systems & Hackathon' },
+        { juri_id: 3, nama_juri: 'Nadia Kusuma', email: 'nadia@cloudnusantara.id', asal: 'industri', keahlian: 'Cloud Architecture & ML Ops' },
+      ],
+
+      penilaian: [
+        { partisipasi_id: 6, juri_id: 1, skor: 91.50, catatan: 'Arsitektur bersih, integrasi database solid dan skalabel.' },
+        { partisipasi_id: 6, juri_id: 2, skor: 88.00, catatan: 'UX sangat rapi, latensi API perlu dioptimalkan.' },
+        { partisipasi_id: 7, juri_id: 2, skor: 84.50, catatan: 'Ide kuat namun dokumentasi deployment belum lengkap.' },
+        { partisipasi_id: 8, juri_id: 1, skor: 93.00, catatan: 'Feature engineering tajam dengan validasi silang yang ketat.' },
+      ],
+
+      sponsor: [
+        { sponsor_id: 1, nama_perusahaan: 'Nusantara Cloud', bidang_industri: 'Cloud Infrastructure', kontak_email: 'partner@nusantaracloud.id' },
+        { sponsor_id: 2, nama_perusahaan: 'Karya Kode Studio', bidang_industri: 'Software Engineering', kontak_email: 'hello@karyakode.id' },
+        { sponsor_id: 3, nama_perusahaan: 'Surya Data Labs', bidang_industri: 'Analytics & AI', kontak_email: 'sponsor@suryadata.co.id' },
+        { sponsor_id: 4, nama_perusahaan: 'Kopi Kampus Roastery', bidang_industri: 'F&B', kontak_email: 'halo@kopikampus.id' },
+      ],
+
+      kontrak_sponsor: [
+        { sponsor_id: 1, edisi_id: 1, paket: 'platinum', nilai_kontrak: 25000000, tgl_kontrak: '2026-09-15' },
+        { sponsor_id: 2, edisi_id: 1, paket: 'gold', nilai_kontrak: 12000000, tgl_kontrak: '2026-09-28' },
+        { sponsor_id: 3, edisi_id: 1, paket: 'silver', nilai_kontrak: 6000000, tgl_kontrak: '2026-10-05' },
+        { sponsor_id: 4, edisi_id: 1, paket: 'bronze', nilai_kontrak: 2500000, tgl_kontrak: '2026-10-12' },
+      ],
+    };
+
+    // =========================================================================
+    // 2. APPLICATION UI STATE
+    // =========================================================================
+    const state = {
+      role: 'publik', // publik | peserta | juri | panitia
+      // Publik state
+      publikCabangId: 1,
+      leaderboardCabangId: 1,
+      leaderboardTahapId: 1,
+      showLeaderboardSql: false,
+      // Peserta state
+      activeMahasiswaNrp: '5054261003',
+      pesertaTab: 'daftar', // daftar | bayar | submisi
+      selectedPesertaTimId: 1,
+      draftMembers: ['5054261003'],
+      filterSubVerdict: 'all',
+      filterSubBahasa: 'all',
+      filterSubSoal: '',
+      testInvalidLang: false,
+      // Juri state
+      activeJuriId: 1,
+      selectedPartisipasiId: 6,
+      // Panitia state
+      panitiaTab: 'laporan', // laporan | tim | babak | master
+      panitiaFilterCabang: 'all',
+      panitiaFilterBayar: 'all',
+      panitiaFilterKelolosan: 'all',
+      panitiaBabakCabangId: 1,
+      panitiaBabakTahapId: 1,
+      panitiaMasterSub: 'mahasiswa', // mahasiswa | cabang | juri | sponsor
+      searchMhsQuery: '',
+      searchMhsDept: 'all',
+      searchMhsAngkatan: 'all',
+      showSqlPanel: {}, // keyed by report id
+    };
+
+    // =========================================================================
+    // 3. HELPER & QUERY FUNCTIONS (Mirroring PostgreSQL VIEWs & JOINs)
+    // =========================================================================
+    const fmtRp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const nowTimestamp = () => {
+      const d = new Date();
+      return d.toISOString().slice(0, 19).replace('T', ' ');
+    };
+
+    function getCabang(id) { return DB.cabang_lomba.find(c => c.cabang_id === Number(id)); }
+    function getDept(id) { return DB.departemen.find(d => d.departemen_id === Number(id)); }
+    function getMhs(nrp) { return DB.mahasiswa.find(m => m.nrp === nrp); }
+    function getBahasa(id) { return DB.bahasa_pemrograman.find(b => b.bahasa_id === Number(id)); }
+    function getTim(id) { return DB.tim.find(t => t.tim_id === Number(id)); }
+    function getTahap(id) { return DB.tahap.find(t => t.tahap_id === Number(id)); }
+    function getJuri(id) { return DB.juri.find(j => j.juri_id === Number(id)); }
+
+    function isProjectBranch(cabang) {
+      return cabang.kategori === 'hackathon' || cabang.kategori === 'data_science';
+    }
+
+    function getAllowedLanguages(cabangId) {
+      const ids = DB.cabang_bahasa.filter(cb => cb.cabang_id === Number(cabangId)).map(cb => cb.bahasa_id);
+      return DB.bahasa_pemrograman.filter(b => ids.includes(b.bahasa_id));
+    }
+
+    function getLatestPayment(timId) {
+      const pays = DB.pembayaran.filter(p => p.tim_id === Number(timId));
+      if (!pays.length) return null;
+      return pays[pays.length - 1];
+    }
+
+    function isTeamVerified(timId) {
+      return DB.pembayaran.some(p => p.tim_id === Number(timId) && p.status === 'terverifikasi');
+    }
+
+    // Dynamic Leaderboard VIEW (F-14 / BR-16)
+    function computeLeaderboard(cabangId, tahapId) {
+      const cabang = getCabang(cabangId);
+      const participations = DB.partisipasi_tahap.filter(pt => pt.tahap_id === Number(tahapId));
+
+      if (isProjectBranch(cabang)) {
+        return participations.map(pt => {
+          const tim = getTim(pt.tim_id);
+          const scores = DB.penilaian.filter(pn => pn.partisipasi_id === pt.partisipasi_id);
+          const avgSkor = scores.length ? (scores.reduce((s, x) => s + Number(x.skor), 0) / scores.length) : 0;
+          return {
+            tim_id: tim.tim_id,
+            nama_tim: tim.nama_tim,
+            status_babak: pt.status,
+            jumlah_juri: scores.length,
+            rata_skor: avgSkor,
+          };
+        }).sort((a, b) => b.rata_skor - a.rata_skor);
+      } else {
+        return participations.map(pt => {
+          const tim = getTim(pt.tim_id);
+          const subs = DB.submisi.filter(s => s.partisipasi_id === pt.partisipasi_id && s.verdict === 'AC');
+          // Distinct solved kode_soal
+          const solvedMap = new Map();
+          subs.forEach(s => {
+            if (!solvedMap.has(s.kode_soal) || s.waktu_submit < solvedMap.get(s.kode_soal)) {
+              solvedMap.set(s.kode_soal, s.waktu_submit);
+            }
+          });
+          const acCount = solvedMap.size;
+          const lastAc = acCount ? Array.from(solvedMap.values()).sort().pop() : '-';
+          return {
+            tim_id: tim.tim_id,
+            nama_tim: tim.nama_tim,
+            status_babak: pt.status,
+            jumlah_ac: acCount,
+            waktu_terakhir: lastAc,
+          };
+        }).sort((a, b) => {
+          if (b.jumlah_ac !== a.jumlah_ac) return b.jumlah_ac - a.jumlah_ac;
+          return a.waktu_terakhir.localeCompare(b.waktu_terakhir);
+        });
+      }
+    }
+
+    // Badge renderer with restrained semantic colors
+    function statusBadge(val) {
+      const v = String(val).toLowerCase();
+      if (['terverifikasi', 'lolos', 'ac', 'platinum'].includes(v)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-[5px] text-xs font-mono-data font-medium bg-mist text-forest border border-paleSage">${val}</span>`;
+      }
+      if (['menunggu', 'pending', 'tle', 'berjalan', 'gold'].includes(v)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-[5px] text-xs font-mono-data font-medium bg-amberBg text-amberText border border-amber-200">${val}</span>`;
+      }
+      if (['ditolak', 'gugur', 'wa', 're', 'ce'].includes(v)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-[5px] text-xs font-mono-data font-medium bg-terraBg text-terraText border border-red-200">${val}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-[5px] text-xs font-mono-data font-medium bg-crisp text-hunter border border-paleSage">${val}</span>`;
+    }
+
+    // Toast notification (with optional PostgreSQL rule badge)
+    function showToast(message, type = 'success', ruleCode = null) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-terraBg border-red-300 text-terraText'
+        : type === 'warning'
+        ? 'bg-amberBg border-amber-300 text-amberText'
+        : 'bg-pine border-hunter text-mist';
+
+      el.className = `border rounded-ui px-4 py-3 text-sm shadow-sm flex items-start justify-between gap-3 transition-all ${styles}`;
+      el.innerHTML = `
+        <div>
+          ${ruleCode ? `<div class="font-mono-data text-[11px] font-semibold opacity-90 mb-0.5">PostgreSQL Constraint / Trigger · ${ruleCode}</div>` : ''}
+          <div class="leading-snug">${message}</div>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-xs opacity-70 hover:opacity-100 font-semibold">✕</button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 5500);
+    }
+
+    function openBuktiModal(url, timNama, status) {
+      const modal = document.getElementById('modal-root');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="bg-white border border-paleSage rounded-ui max-w-md w-full p-5">
+          <div class="flex items-center justify-between border-b border-paleSage pb-3 mb-4">
+            <h3 class="font-display font-semibold text-base text-pine">Bukti Pembayaran — ${timNama}</h3>
+            <button onclick="closeModal()" class="text-hunter hover:text-pine text-sm font-semibold">Tutup</button>
+          </div>
+          <div class="bg-crisp border border-paleSage rounded-ui p-6 text-center mb-4">
+            <div class="font-mono-data text-xs text-hunter break-all mb-2">${url || 'Belum ada tautan bukti'}</div>
+            <div class="text-xs text-hunter">Pratinjau dokumen bukti transfer (simulasi lokal)</div>
+            <div class="mt-3">${statusBadge(status)}</div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-ui bg-pine text-mist">Selesai</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. VIEW: PUBLIK (Landing & Live Hub)
+    // =========================================================================
+    function renderPublik() {
+      const edisi = DB.edisi[0];
+      const activeCabang = getCabang(state.publikCabangId);
+      const registeredCount = DB.tim.filter(t => t.cabang_id === activeCabang.cabang_id).length;
+      const quotaPct = Math.min(100, Math.round((registeredCount / activeCabang.kuota_tim) * 100));
+      const allowedLangs = getAllowedLanguages(activeCabang.cabang_id);
+
+      // Hero Standings Preview (CP Penyisihan)
+      const heroStandings = computeLeaderboard(1, 1).slice(0, 4);
+
+      // Full Leaderboard
+      const lbCabang = getCabang(state.leaderboardCabangId);
+      const lbTahaps = DB.tahap.filter(t => t.cabang_id === lbCabang.cabang_id);
+      if (!lbTahaps.some(t => t.tahap_id === state.leaderboardTahapId) && lbTahaps.length) {
+        state.leaderboardTahapId = lbTahaps[0].tahap_id;
+      }
+      const lbRows = computeLeaderboard(lbCabang.cabang_id, state.leaderboardTahapId);
+      const lbIsProject = isProjectBranch(lbCabang);
+
+      // Sponsors grouped by paket
+      const paketOrder = ['platinum', 'gold', 'silver', 'bronze'];
+
+      return `
+        <!-- DEEP PINE EDITORIAL HERO -->
+        <section class="bg-pine text-mist border-b border-forest">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-ui bg-forest border border-hunter text-xs text-paleSage">
+                <span class="w-2 h-2 rounded-full bg-mint"></span>
+                <span>Edisi ${edisi.tahun} · ${edisi.tgl_mulai} s.d. ${edisi.tgl_selesai}</span>
+              </div>
+              <h1 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight tracking-tight">
+                ${edisi.tema}
+              </h1>
+              <p class="text-paleSage text-sm sm:text-base max-w-xl leading-relaxed">
+                Kompetisi pemrograman tahunan internal Institut Teknologi Sepuluh Nopember. Empat cabang lomba, satu sistem basis data terpadu untuk pendaftaran tim, submisi, penilaian juri, dan peringkat langsung.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="switchRole('peserta'); state.pesertaTab='daftar'; render();" class="px-5 py-2.5 rounded-ui bg-emeraldAction hover:bg-mint text-white font-semibold text-sm transition-colors">
+                  Daftar Tim
+                </button>
+                <a href="#live-leaderboard" class="px-5 py-2.5 rounded-ui bg-forest hover:bg-hunter text-mist border border-hunter font-semibold text-sm transition-colors">
+                  Lihat Peringkat
+                </a>
+              </div>
+            </div>
+
+            <!-- Dark Standings Preview -->
+            <div class="lg:col-span-5 bg-forest/90 border border-hunter rounded-ui p-5">
+              <div class="flex items-center justify-between border-b border-hunter pb-3 mb-3">
+                <div>
+                  <div class="font-display font-semibold text-white text-sm">Peringkat Sementara — CP Penyisihan</div>
+                  <div class="text-xs text-softMint mt-0.5">Dihitung dinamis dari VIEW submisi (BR-16)</div>
+                </div>
+                <span class="font-mono-data text-xs px-2 py-0.5 rounded bg-pine text-mint border border-hunter">LIVE</span>
+              </div>
+              <div class="divide-y divide-hunter/60">
+                ${heroStandings.map((r, idx) => `
+                  <div class="py-2.5 flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-3">
+                      <span class="font-mono-data text-xs w-5 text-softMint">#${idx + 1}</span>
+                      <span class="font-medium text-white">${r.nama_tim}</span>
+                    </div>
+                    <div class="flex items-center gap-3 font-mono-data text-xs">
+                      <span class="text-mint font-semibold">${r.jumlah_ac} AC</span>
+                      <span class="text-paleSage hidden sm:inline">${r.waktu_terakhir === '-' ? '-' : r.waktu_terakhir.slice(11)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4-BRANCH INTERACTIVE SWITCHER & LIVE QUOTA (F-18) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-pine">Cabang Lomba & Kuota Tim</h2>
+              <p class="text-sm text-hunter mt-1">Pilih cabang untuk melihat biaya pendaftaran, syarat anggota, bahasa yang diizinkan, dan sisa kuota.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${DB.cabang_lomba.map(c => `
+                <button onclick="state.publikCabangId=${c.cabang_id}; render();"
+                  class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-ui border transition-colors ${c.cabang_id === activeCabang.cabang_id ? 'bg-pine text-mist border-pine' : 'bg-white text-hunter border-paleSage hover:bg-mist/50'}">
+                  ${c.nama_cabang}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white border border-paleSage rounded-ui grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-paleSage">
+            <div class="lg:col-span-7 p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display text-xl font-bold text-pine">${activeCabang.nama_cabang}</h3>
+                <span class="font-mono-data text-xs px-2.5 py-1 rounded-ui bg-mist text-forest border border-paleSage">${activeCabang.kategori}</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
+                <div class="border border-paleSage rounded-ui p-3 bg-crisp">
+                  <div class="text-xs text-hunter">Biaya Daftar</div>
+                  <div class="font-mono-data font-semibold text-pine mt-1">${fmtRp(activeCabang.biaya_daftar)}</div>
+                </div>
+                <div class="border border-paleSage rounded-ui p-3 bg-crisp">
+                  <div class="text-xs text-hunter">Anggota per Tim</div>
+                  <div class="font-mono-data font-semibold text-pine mt-1">${activeCabang.min_anggota} – ${activeCabang.maks_anggota} orang</div>
+                </div>
+                <div class="border border-paleSage rounded-ui p-3 bg-crisp col-span-2 sm:col-span-1">
+                  <div class="text-xs text-hunter">Batas Pendaftaran</div>
+                  <div class="font-mono-data font-semibold text-pine mt-1">${activeCabang.batas_daftar}</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-hunter mb-2">Bahasa Pemrograman yang Diizinkan (cabang_bahasa)</div>
+                <div class="flex flex-wrap gap-2">
+                  ${allowedLangs.map(b => `
+                    <span class="font-mono-data text-xs px-2.5 py-1 rounded-ui bg-mist/70 text-pine border border-paleSage">${b.nama_bahasa} ${b.versi}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-6 flex flex-col justify-between bg-crisp/50">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-semibold text-pine">Keterisian Kuota (F-18)</span>
+                  <span class="font-mono-data text-sm font-semibold text-forest">${registeredCount} / ${activeCabang.kuota_tim} tim</span>
+                </div>
+                <div class="w-full h-3 bg-mist rounded-full overflow-hidden border border-paleSage">
+                  <div class="h-full bg-mint transition-all" style="width: ${quotaPct}%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-hunter mt-2">
+                  <span>Sisa kuota: <strong class="font-mono-data text-pine">${Math.max(0, activeCabang.kuota_tim - registeredCount)} tim</strong></span>
+                  <span class="font-mono-data">${quotaPct}%</span>
+                </div>
+              </div>
+
+              <div class="pt-6 mt-6 border-t border-paleSage flex items-center justify-between gap-3">
+                <span class="text-xs text-hunter">Sistem otomatis menolak pendaftaran jika kuota penuh (BR-09).</span>
+                <button onclick="switchRole('peserta'); state.pesertaTab='daftar'; render();" class="shrink-0 px-4 py-2 rounded-ui bg-emeraldAction hover:bg-forest text-white text-xs font-semibold transition-colors">
+                  Daftar Cabang Ini
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FULL LIVE LEADERBOARD (F-14 / BR-16) -->
+        <section id="live-leaderboard" class="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+          <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+            <div class="p-5 border-b border-paleSage flex flex-col md:flex-row md:items-center justify-between gap-4 bg-crisp">
+              <div>
+                <h2 class="font-display text-xl font-bold text-pine">Peringkat Babak (Live Leaderboard)</h2>
+                <p class="text-xs text-hunter mt-0.5">Struktur kolom menyesuaikan kategori cabang: jumlah AC & waktu submit, atau rata-rata skor juri.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="state.leaderboardCabangId=Number(this.value); render();" class="text-xs font-semibold border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">
+                  ${DB.cabang_lomba.map(c => `<option value="${c.cabang_id}" ${c.cabang_id === lbCabang.cabang_id ? 'selected' : ''}>${c.nama_cabang}</option>`).join('')}
+                </select>
+                <select onchange="state.leaderboardTahapId=Number(this.value); render();" class="text-xs font-semibold border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">
+                  ${lbTahaps.map(t => `<option value="${t.tahap_id}" ${t.tahap_id === state.leaderboardTahapId ? 'selected' : ''}>Babak ${t.urutan}: ${t.nama_tahap}</option>`).join('')}
+                </select>
+                <button onclick="state.showLeaderboardSql=!state.showLeaderboardSql; render();" class="text-xs font-mono-data px-3 py-2 rounded-ui border border-paleSage ${state.showLeaderboardSql ? 'bg-pine text-mist' : 'bg-white text-hunter hover:bg-mist/50'}">
+                  Inspect SQL VIEW
+                </button>
+              </div>
+            </div>
+
+            ${state.showLeaderboardSql ? `
+              <div class="bg-pine text-paleSage p-4 border-b border-hunter font-mono-data text-xs overflow-x-auto">
+                <div class="text-mint mb-1">-- BR-16: Peringkat tidak disimpan sebagai kolom, dihitung lewat VIEW</div>
+                <pre class="leading-relaxed">${lbIsProject
+? `CREATE OR REPLACE VIEW v_peringkat_proyek AS
+SELECT pt.tahap_id, t.nama_tim, pt.status,
+       COUNT(p.juri_id) AS jumlah_juri,
+       ROUND(AVG(p.skor), 2) AS rata_skor
+FROM partisipasi_tahap pt
+JOIN tim t ON t.tim_id = pt.tim_id
+LEFT JOIN penilaian p ON p.partisipasi_id = pt.partisipasi_id
+GROUP BY pt.tahap_id, t.nama_tim, pt.status
+ORDER BY rata_skor DESC NULLS LAST;`
+: `CREATE OR REPLACE VIEW v_peringkat_soal AS
+SELECT pt.tahap_id, t.nama_tim, pt.status,
+       COUNT(DISTINCT s.kode_soal) FILTER (WHERE s.verdict = 'AC') AS jumlah_ac,
+       MAX(s.waktu_submit) FILTER (WHERE s.verdict = 'AC') AS waktu_terakhir
+FROM partisipasi_tahap pt
+JOIN tim t ON t.tim_id = pt.tim_id
+LEFT JOIN submisi s ON s.partisipasi_id = pt.partisipasi_id
+GROUP BY pt.tahap_id, t.nama_tim, pt.status
+ORDER BY jumlah_ac DESC, waktu_terakhir ASC;`}</pre>
+              </div>
+            ` : ''}
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-paleSage text-xs text-hunter bg-white">
+                    <th class="py-3 px-4 font-semibold w-16">Rank</th>
+                    <th class="py-3 px-4 font-semibold">Nama Tim</th>
+                    <th class="py-3 px-4 font-semibold">Status Babak</th>
+                    ${lbIsProject
+                      ? `<th class="py-3 px-4 font-semibold text-right">Juri Menilai</th><th class="py-3 px-4 font-semibold text-right">Rata-rata Skor</th>`
+                      : `<th class="py-3 px-4 font-semibold text-right">Soal AC</th><th class="py-3 px-4 font-semibold text-right">Waktu AC Terakhir</th>`
+                    }
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-paleSage/60">
+                  ${lbRows.length ? lbRows.map((r, i) => `
+                    <tr class="hover:bg-mist/35 transition-colors">
+                      <td class="py-3 px-4 font-mono-data font-semibold text-forest">#${i + 1}</td>
+                      <td class="py-3 px-4 font-semibold text-pine">${r.nama_tim}</td>
+                      <td class="py-3 px-4">${statusBadge(r.status_babak)}</td>
+                      ${lbIsProject
+                        ? `<td class="py-3 px-4 font-mono-data text-right text-hunter">${r.jumlah_juri} juri</td>
+                           <td class="py-3 px-4 font-mono-data text-right font-semibold text-pine">${r.rata_skor.toFixed(2)}</td>`
+                        : `<td class="py-3 px-4 font-mono-data text-right font-semibold text-forest">${r.jumlah_ac} AC</td>
+                           <td class="py-3 px-4 font-mono-data text-right text-hunter text-xs">${r.waktu_terakhir}</td>`
+                      }
+                    </tr>
+                  `).join('') : `
+                    <tr><td colspan="5" class="py-8 text-center text-sm text-hunter">Belum ada tim pada babak ini.</td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SPONSOR STRIP (kontrak_sponsor) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+          <div class="border-t border-paleSage pt-8">
+            <h2 class="font-display text-lg font-bold text-pine mb-4">Didukung Oleh Sponsor Edisi ${edisi.tahun}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${paketOrder.map(pkt => {
+                const contracts = DB.kontrak_sponsor.filter(k => k.paket === pkt);
+                return contracts.map(k => {
+                  const sp = DB.sponsor.find(s => s.sponsor_id === k.sponsor_id);
+                  return `
+                    <div class="bg-white border border-paleSage rounded-ui p-4 flex flex-col justify-between gap-2">
+                      <div class="flex items-center justify-between">
+                        <span class="font-semibold text-sm text-pine">${sp.nama_perusahaan}</span>
+                        ${statusBadge(k.paket)}
+                      </div>
+                      <div class="text-xs text-hunter">${sp.bidang_industri}</div>
+                    </div>
+                  `;
+                }).join('');
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 5. VIEW: PESERTA (Portal Mahasiswa — P2, P3, P4)
+    // =========================================================================
+    function renderPeserta() {
+      const mhs = getMhs(state.activeMahasiswaNrp);
+      const myTimIds = DB.anggota_tim.filter(a => a.nrp === mhs.nrp).map(a => a.tim_id);
+      const myTims = DB.tim.filter(t => myTimIds.includes(t.tim_id));
+      if (myTims.length && !myTims.some(t => t.tim_id === state.selectedPesertaTimId)) {
+        state.selectedPesertaTimId = myTims[0].tim_id;
+      }
+      const activeTim = myTims.find(t => t.tim_id === state.selectedPesertaTimId) || null;
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <!-- Active Student Context Bar -->
+          <div class="bg-white border border-paleSage rounded-ui p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-hunter">Simulasi Login Mahasiswa Aktif</div>
+              <div class="font-display font-bold text-lg text-pine">${mhs.nama_lengkap} <span class="font-mono-data text-sm font-normal text-hunter ml-1">${mhs.nrp}</span></div>
+              <div class="text-xs text-hunter">${getDept(mhs.departemen_id).nama_departemen} · Angkatan ${mhs.angkatan}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-hunter">Ganti Mahasiswa:</label>
+              <select onchange="state.activeMahasiswaNrp=this.value; state.draftMembers=[this.value]; render();" class="text-xs font-mono-data border border-paleSage rounded-ui px-3 py-2 bg-crisp text-pine">
+                ${DB.mahasiswa.map(m => `<option value="${m.nrp}" ${m.nrp === mhs.nrp ? 'selected' : ''}>${m.nrp} — ${m.nama_lengkap}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Sub-tabs -->
+          <div class="flex flex-wrap gap-2 border-b border-paleSage pb-3">
+            <button onclick="state.pesertaTab='daftar'; render();" class="px-4 py-2 text-sm font-semibold rounded-ui transition-colors ${state.pesertaTab === 'daftar' ? 'bg-pine text-mist' : 'bg-white text-hunter border border-paleSage hover:bg-mist/50'}">
+              1. Daftar Tim (F-05)
+            </button>
+            <button onclick="state.pesertaTab='bayar'; render();" class="px-4 py-2 text-sm font-semibold rounded-ui transition-colors ${state.pesertaTab === 'bayar' ? 'bg-pine text-mist' : 'bg-white text-hunter border border-paleSage hover:bg-mist/50'}">
+              2. Pembayaran & Status (F-06)
+            </button>
+            <button onclick="state.pesertaTab='submisi'; render();" class="px-4 py-2 text-sm font-semibold rounded-ui transition-colors ${state.pesertaTab === 'submisi' ? 'bg-pine text-mist' : 'bg-white text-hunter border border-paleSage hover:bg-mist/50'}">
+              3. Babak & Submisi (F-08, F-13)
+            </button>
+          </div>
+
+          ${state.pesertaTab === 'daftar' ? renderPesertaDaftar(mhs) : ''}
+          ${state.pesertaTab === 'bayar' ? renderPesertaBayar(myTims, activeTim) : ''}
+          ${state.pesertaTab === 'submisi' ? renderPesertaSubmisi(myTims, activeTim) : ''}
+        </div>
+      `;
+    }
+
+    function renderPesertaDaftar(mhs) {
+      if (!state.draftMembers.includes(mhs.nrp)) state.draftMembers = [mhs.nrp];
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white border border-paleSage rounded-ui p-6">
+            <h2 class="font-display text-xl font-bold text-pine mb-1">Pendaftaran Tim Baru</h2>
+            <p class="text-xs text-hunter mb-5">Disimpan dalam satu transaksi database. Ketua otomatis tercatat sebagai anggota tim (BR-07).</p>
+
+            <form onsubmit="handleRegisterTeam(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-pine mb-1">Cabang Lomba</label>
+                <select id="reg-cabang" class="w-full text-sm border border-paleSage rounded-ui px-3 py-2 bg-crisp text-pine">
+                  ${DB.cabang_lomba.map(c => {
+                    const count = DB.tim.filter(t => t.cabang_id === c.cabang_id).length;
+                    return `<option value="${c.cabang_id}">${c.nama_cabang} (${count}/${c.kuota_tim} tim · ${c.min_anggota}-${c.maks_anggota} anggota · ${fmtRp(c.biaya_daftar)})</option>`;
+                  }).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-pine mb-1">Nama Tim (unik per cabang — BR-05)</label>
+                <input id="reg-nama-tim" type="text" required placeholder="Contoh: TreeBuildersITS" class="w-full text-sm border border-paleSage rounded-ui px-3 py-2 bg-white text-pine" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-pine mb-1">Tambah Anggota Tim berdasarkan NRP</label>
+                <div class="flex gap-2">
+                  <select id="reg-add-nrp" class="flex-1 text-xs font-mono-data border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">
+                    ${DB.mahasiswa.filter(x => !state.draftMembers.includes(x.nrp)).map(x => `<option value="${x.nrp}">${x.nrp} — ${x.nama_lengkap}</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="addDraftMember()" class="px-4 py-2 text-xs font-semibold rounded-ui bg-mist text-forest border border-paleSage hover:bg-paleSage">
+                    Tambah
+                  </button>
+                </div>
+
+                <div class="mt-3 space-y-1.5">
+                  ${state.draftMembers.map(nrp => {
+                    const member = getMhs(nrp);
+                    const isLeader = nrp === mhs.nrp;
+                    return `
+                      <div class="flex items-center justify-between px-3 py-2 rounded-ui bg-crisp border border-paleSage text-xs">
+                        <div>
+                          <span class="font-mono-data font-semibold text-pine">${member.nrp}</span>
+                          <span class="ml-2 text-pine">${member.nama_lengkap}</span>
+                          ${isLeader ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-pine text-mist text-[10px] font-semibold">Ketua</span>` : ''}
+                        </div>
+                        ${!isLeader ? `<button type="button" onclick="removeDraftMember('${nrp}')" class="text-terraText font-semibold hover:underline">Hapus</button>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="px-5 py-2.5 rounded-ui bg-emeraldAction hover:bg-forest text-white text-sm font-semibold transition-colors">
+                  Daftarkan Tim
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Active Business Rules Checklist -->
+          <div class="lg:col-span-5 bg-crisp border border-paleSage rounded-ui p-5 space-y-3">
+            <h3 class="font-display font-bold text-base text-pine">Validasi Aturan Bisnis Aktif</h3>
+            <p class="text-xs text-hunter">Coba langgar aturan berikut untuk melihat simulasi error constraint & trigger PostgreSQL:</p>
+            <ul class="space-y-2 text-xs text-pine">
+              <li class="p-2.5 bg-white border border-paleSage rounded-ui"><strong class="font-mono-data text-forest">BR-05</strong> Nama tim harus unik dalam cabang yang sama (coba pakai <span class="font-mono-data">SegTreeRoots</span> di CP).</li>
+              <li class="p-2.5 bg-white border border-paleSage rounded-ui"><strong class="font-mono-data text-forest">BR-06</strong> Mahasiswa hanya boleh ikut 1 tim per cabang (<span class="font-mono-data">UNIQUE (nrp, cabang_id)</span>).</li>
+              <li class="p-2.5 bg-white border border-paleSage rounded-ui"><strong class="font-mono-data text-forest">BR-08</strong> Jumlah anggota wajib berada di rentang <span class="font-mono-data">min_anggota..maks_anggota</span>.</li>
+              <li class="p-2.5 bg-white border border-paleSage rounded-ui"><strong class="font-mono-data text-forest">BR-09</strong> Pendaftaran ditolak jika kuota cabang penuh atau melewati <span class="font-mono-data">batas_daftar</span>.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPesertaBayar(myTims, activeTim) {
+      if (!myTims.length) {
+        return `<div class="bg-white border border-paleSage rounded-ui p-8 text-center text-sm text-hunter">Mahasiswa ini belum tergabung dalam tim mana pun. Silakan daftar tim terlebih dahulu.</div>`;
+      }
+      const cabang = getCabang(activeTim.cabang_id);
+      const payments = DB.pembayaran.filter(p => p.tim_id === activeTim.tim_id);
+      const verified = isTeamVerified(activeTim.tim_id);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-semibold text-hunter">Pilih Tim Saya:</label>
+            <select onchange="state.selectedPesertaTimId=Number(this.value); render();" class="text-sm font-semibold border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">
+              ${myTims.map(t => `<option value="${t.tim_id}" ${t.tim_id === activeTim.tim_id ? 'selected' : ''}>${t.nama_tim} — ${getCabang(t.cabang_id).nama_cabang}</option>`).join('')}
+            </select>
+            ${verified ? statusBadge('terverifikasi') : statusBadge(payments.length ? payments[payments.length - 1].status : 'belum bayar')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Payment History (1:N tim - pembayaran) -->
+            <div class="lg:col-span-7 bg-white border border-paleSage rounded-ui overflow-hidden">
+              <div class="p-4 border-b border-paleSage bg-crisp flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-pine">Riwayat Pembayaran Tim (1:N)</h3>
+                <span class="font-mono-data text-xs text-hunter">Tagihan: ${fmtRp(cabang.biaya_daftar)}</span>
+              </div>
+              <div class="divide-y divide-paleSage/60">
+                ${payments.length ? payments.map(p => `
+                  <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                    <div>
+                      <div class="font-mono-data font-semibold text-pine">${fmtRp(p.jumlah)} <span class="text-xs font-normal text-hunter uppercase">(${p.metode})</span></div>
+                      <div class="font-mono-data text-xs text-hunter mt-0.5">${p.tgl_bayar} · ${p.bukti_url}</div>
+                    </div>
+                    <div>${statusBadge(p.status)}</div>
+                  </div>
+                `).join('') : `<div class="p-6 text-sm text-hunter">Belum ada riwayat pembayaran.</div>`}
+              </div>
+            </div>
+
+            <!-- Upload / Resubmit Payment Form (BR-10) -->
+            <div class="lg:col-span-5 bg-white border border-paleSage rounded-ui p-5">
+              <h3 class="font-display font-bold text-base text-pine mb-1">${payments.length && !verified ? 'Ajukan Pembayaran Ulang' : 'Unggah Bukti Pembayaran'}</h3>
+              <p class="text-xs text-hunter mb-4">Tim dinyatakan terdaftar resmi setelah status pembayaran terverifikasi panitia (BR-10).</p>
+              ${verified ? `
+                <div class="p-4 rounded-ui bg-mist/60 border border-paleSage text-xs text-forest">
+                  Pembayaran tim <strong>${activeTim.nama_tim}</strong> sudah terverifikasi. Tim resmi terdaftar dan siap bertanding.
+                </div>
+              ` : `
+                <form onsubmit="handleSubmitPayment(event, ${activeTim.tim_id}, ${cabang.biaya_daftar})" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-pine mb-1">Metode Pembayaran</label>
+                    <select id="pay-metode" class="w-full text-sm border border-paleSage rounded-ui px-3 py-2 bg-crisp text-pine">
+                      <option value="va">Virtual Account (va)</option>
+                      <option value="transfer">Transfer Bank (transfer)</option>
+                      <option value="e-wallet">E-Wallet (e-wallet)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-pine mb-1">Tautan Bukti Pembayaran (bukti_url)</label>
+                    <input id="pay-url" type="url" required value="https://bukti.composio.its.ac.id/inv-baru.png" class="w-full text-xs font-mono-data border border-paleSage rounded-ui px-3 py-2 bg-white text-pine" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-ui bg-emeraldAction hover:bg-forest text-white text-sm font-semibold transition-colors">
+                    ${payments.length ? 'Ajukan Pembayaran Ulang' : 'Kirim Bukti Pembayaran'}
+                  </button>
+                </form>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPesertaSubmisi(myTims, activeTim) {
+      if (!myTims.length) {
+        return `<div class="bg-white border border-paleSage rounded-ui p-8 text-center text-sm text-hunter">Mahasiswa ini belum tergabung dalam tim mana pun.</div>`;
+      }
+      const cabang = getCabang(activeTim.cabang_id);
+      const isProj = isProjectBranch(cabang);
+      const parts = DB.partisipasi_tahap.filter(pt => pt.tim_id === activeTim.tim_id);
+      const activePart = parts[parts.length - 1] || null;
+      const allowedLangs = getAllowedLanguages(cabang.cabang_id);
+      const langOptions = state.testInvalidLang ? DB.bahasa_pemrograman : allowedLangs;
+
+      // Filterable submission history (F-13)
+      let subs = activePart ? DB.submisi.filter(s => s.partisipasi_id === activePart.partisipasi_id) : [];
+      if (state.filterSubVerdict !== 'all') subs = subs.filter(s => s.verdict === state.filterSubVerdict);
+      if (state.filterSubBahasa !== 'all') subs = subs.filter(s => s.bahasa_id === Number(state.filterSubBahasa));
+      if (state.filterSubSoal.trim()) subs = subs.filter(s => (s.kode_soal || '').toLowerCase().includes(state.filterSubSoal.trim().toLowerCase()));
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold text-hunter">Tim:</label>
+              <select onchange="state.selectedPesertaTimId=Number(this.value); render();" class="text-sm font-semibold border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">
+                ${myTims.map(t => `<option value="${t.tim_id}" ${t.tim_id === activeTim.tim_id ? 'selected' : ''}>${t.nama_tim} — ${getCabang(t.cabang_id).nama_cabang}</option>`).join('')}
+              </select>
+            </div>
+            ${activePart ? `
+              <div class="text-xs text-hunter flex items-center gap-2">
+                <span>Babak Aktif: <strong class="text-pine">${getTahap(activePart.tahap_id).nama_tahap}</strong></span>
+                ${statusBadge(activePart.status)}
+              </div>
+            ` : `<span class="text-xs text-amberText">Tim belum dimasukkan ke babak oleh panitia.</span>`}
+          </div>
+
+          ${activePart ? `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Adaptive Submission Form (F-08, BR-13) -->
+              <div class="lg:col-span-5 bg-white border border-paleSage rounded-ui p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display font-bold text-base text-pine">Kirim Submisi (${isProj ? 'Proyek' : 'Kode Soal'})</h3>
+                  <label class="flex items-center gap-1.5 text-[11px] text-hunter cursor-pointer">
+                    <input type="checkbox" ${state.testInvalidLang ? 'checked' : ''} onchange="state.testInvalidLang=this.checked; render();" class="accent-emeraldAction" />
+                    Uji BR-13 (semua bahasa)
+                  </label>
+                </div>
+
+                <form onsubmit="handleNewSubmission(event, ${activePart.partisipasi_id}, ${cabang.cabang_id}, ${isProj})" class="space-y-3">
+                  ${isProj ? `
+                    <div>
+                      <label class="block text-xs font-semibold text-pine mb-1">Tautan Repositori (repo_url)</label>
+                      <input id="sub-repo" type="url" required placeholder="https://github.com/tim/proyek" class="w-full text-xs font-mono-data border border-paleSage rounded-ui px-3 py-2 bg-white text-pine" />
+                    </div>
+                  ` : `
+                    <div>
+                      <label class="block text-xs font-semibold text-pine mb-1">Kode Soal (kode_soal)</label>
+                      <input id="sub-soal" type="text" required placeholder="Contoh: D atau CRYPTO-01" class="w-full text-xs font-mono-data border border-paleSage rounded-ui px-3 py-2 bg-white text-pine" />
+                    </div>
+                  `}
+                  <div>
+                    <label class="block text-xs font-semibold text-pine mb-1">Bahasa Pemrograman</label>
+                    <select id="sub-bahasa" class="w-full text-sm border border-paleSage rounded-ui px-3 py-2 bg-crisp text-pine">
+                      ${langOptions.map(b => {
+                        const ok = allowedLangs.some(a => a.bahasa_id === b.bahasa_id);
+                        return `<option value="${b.bahasa_id}">${b.nama_bahasa} ${b.versi}${!ok ? ' (tidak diizinkan di cabang ini)' : ''}</option>`;
+                      }).join('')}
+                    </select>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-ui bg-emeraldAction hover:bg-forest text-white text-sm font-semibold transition-colors">
+                    Kirim Submisi
+                  </button>
+                </form>
+              </div>
+
+              <!-- Filterable Submission History (F-13) -->
+              <div class="lg:col-span-7 bg-white border border-paleSage rounded-ui overflow-hidden">
+                <div class="p-4 border-b border-paleSage bg-crisp flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display font-bold text-base text-pine">Riwayat Submisi</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <select onchange="state.filterSubVerdict=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2 py-1.5 bg-white">
+                      <option value="all">Semua Verdict</option>
+                      ${['AC','WA','TLE','RE','CE','pending'].map(v => `<option value="${v}" ${state.filterSubVerdict===v?'selected':''}>${v}</option>`).join('')}
+                    </select>
+                    <select onchange="state.filterSubBahasa=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2 py-1.5 bg-white">
+                      <option value="all">Semua Bahasa</option>
+                      ${DB.bahasa_pemrograman.map(b => `<option value="${b.bahasa_id}" ${String(state.filterSubBahasa)===String(b.bahasa_id)?'selected':''}>${b.nama_bahasa}</option>`).join('')}
+                    </select>
+                    ${!isProj ? `<input type="text" value="${state.filterSubSoal}" oninput="state.filterSubSoal=this.value; render();" placeholder="Filter soal..." class="text-xs font-mono-data border border-paleSage rounded-ui px-2 py-1.5 bg-white w-28" />` : ''}
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr class="border-b border-paleSage text-hunter">
+                        <th class="py-2.5 px-4 font-semibold">${isProj ? 'Repositori' : 'Soal'}</th>
+                        <th class="py-2.5 px-4 font-semibold">Bahasa</th>
+                        <th class="py-2.5 px-4 font-semibold">Waktu Submit</th>
+                        <th class="py-2.5 px-4 font-semibold text-right">Verdict</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-paleSage/60">
+                      ${subs.length ? subs.slice().reverse().map(s => {
+                        const b = getBahasa(s.bahasa_id);
+                        return `
+                          <tr class="hover:bg-mist/30">
+                            <td class="py-2.5 px-4 font-mono-data font-medium text-pine">${isProj ? `<a href="${s.repo_url}" target="_blank" class="text-emeraldAction underline">${s.repo_url}</a>` : s.kode_soal}</td>
+                            <td class="py-2.5 px-4 font-mono-data text-hunter">${b.nama_bahasa} ${b.versi}</td>
+                            <td class="py-2.5 px-4 font-mono-data text-hunter">${s.waktu_submit}</td>
+                            <td class="py-2.5 px-4 text-right">${statusBadge(s.verdict)}</td>
+                          </tr>
+                        `;
+                      }).join('') : `<tr><td colspan="4" class="py-6 text-center text-hunter">Tidak ada submisi yang cocok.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VIEW: JURI (Portal Penilai — P5, F-09, BR-15)
+    // =========================================================================
+    function renderJuri() {
+      const juri = getJuri(state.activeJuriId);
+      // Queue of project-based participations (Hackathon & Data Science)
+      const projectCabangIds = DB.cabang_lomba.filter(isProjectBranch).map(c => c.cabang_id);
+      const queue = DB.partisipasi_tahap.filter(pt => {
+        const tahap = getTahap(pt.tahap_id);
+        return projectCabangIds.includes(tahap.cabang_id);
+      });
+
+      if (queue.length && !queue.some(q => q.partisipasi_id === state.selectedPartisipasiId)) {
+        state.selectedPartisipasiId = queue[0].partisipasi_id;
+      }
+
+      const activePt = queue.find(q => q.partisipasi_id === state.selectedPartisipasiId);
+      const activeTim = activePt ? getTim(activePt.tim_id) : null;
+      const activeTahap = activePt ? getTahap(activePt.tahap_id) : null;
+      const activeCabang = activeTahap ? getCabang(activeTahap.cabang_id) : null;
+      const activeRepo = activePt ? DB.submisi.find(s => s.partisipasi_id === activePt.partisipasi_id && s.repo_url) : null;
+      const existingScore = activePt ? DB.penilaian.find(pn => pn.partisipasi_id === activePt.partisipasi_id && pn.juri_id === juri.juri_id) : null;
+      const members = activeTim ? DB.anggota_tim.filter(a => a.tim_id === activeTim.tim_id).map(a => getMhs(a.nrp)) : [];
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <!-- Judge Selector -->
+          <div class="bg-white border border-paleSage rounded-ui p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-hunter">Portal Penilaian Juri (BR-15: 1 skor 0–100 per tim per babak)</div>
+              <div class="font-display font-bold text-lg text-pine">${juri.nama_juri} <span class="ml-2">${statusBadge(juri.asal)}</span></div>
+              <div class="text-xs text-hunter mt-0.5">${juri.keahlian} · ${juri.email}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-hunter">Ganti Juri:</label>
+              <select onchange="state.activeJuriId=Number(this.value); render();" class="text-xs font-semibold border border-paleSage rounded-ui px-3 py-2 bg-crisp text-pine">
+                ${DB.juri.map(j => `<option value="${j.juri_id}" ${j.juri_id === juri.juri_id ? 'selected' : ''}>${j.nama_juri} (${j.asal})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Split Evaluation Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Queue -->
+            <div class="lg:col-span-5 bg-white border border-paleSage rounded-ui overflow-hidden">
+              <div class="p-4 border-b border-paleSage bg-crisp">
+                <h2 class="font-display font-bold text-base text-pine">Antrean Tim Berbasis Proyek</h2>
+                <p class="text-xs text-hunter">Hackathon & Data Science</p>
+              </div>
+              <div class="divide-y divide-paleSage/60">
+                ${queue.map(pt => {
+                  const t = getTim(pt.tim_id);
+                  const th = getTahap(pt.tahap_id);
+                  const cb = getCabang(th.cabang_id);
+                  const scored = DB.penilaian.find(pn => pn.partisipasi_id === pt.partisipasi_id && pn.juri_id === juri.juri_id);
+                  const selected = pt.partisipasi_id === state.selectedPartisipasiId;
+                  return `
+                    <button onclick="state.selectedPartisipasiId=${pt.partisipasi_id}; render();"
+                      class="w-full text-left p-4 flex items-center justify-between gap-3 transition-colors ${selected ? 'bg-mist/60' : 'hover:bg-crisp'}">
+                      <div>
+                        <div class="font-semibold text-sm text-pine">${t.nama_tim}</div>
+                        <div class="text-xs text-hunter mt-0.5">${cb.nama_cabang} · ${th.nama_tahap}</div>
+                      </div>
+                      <div>
+                        ${scored
+                          ? `<span class="font-mono-data text-xs font-semibold px-2 py-0.5 rounded bg-mist text-forest border border-paleSage">Skor: ${scored.skor}</span>`
+                          : `<span class="text-xs px-2 py-0.5 rounded bg-amberBg text-amberText border border-amber-200">Belum dinilai</span>`}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right Scoring Panel -->
+            <div class="lg:col-span-7 bg-white border border-paleSage rounded-ui p-6">
+              ${activeTim ? `
+                <div class="border-b border-paleSage pb-4 mb-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-display text-xl font-bold text-pine">${activeTim.nama_tim}</h3>
+                    <span class="font-mono-data text-xs px-2.5 py-1 rounded-ui bg-crisp border border-paleSage text-hunter">${activeCabang.nama_cabang} · ${activeTahap.nama_tahap}</span>
+                  </div>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    ${members.map(m => `<span class="text-xs px-2.5 py-1 rounded-ui bg-crisp border border-paleSage text-pine"><span class="font-mono-data text-hunter">${m.nrp}</span> ${m.nama_lengkap}</span>`).join('')}
+                  </div>
+                  <div class="mt-4 p-3 rounded-ui bg-crisp border border-paleSage flex items-center justify-between gap-3">
+                    <div class="text-xs">
+                      <span class="text-hunter block">Tautan Repositori Submisi:</span>
+                      ${activeRepo
+                        ? `<a href="${activeRepo.repo_url}" target="_blank" class="font-mono-data text-emeraldAction font-semibold underline break-all">${activeRepo.repo_url}</a>`
+                        : `<span class="text-amberText">Tim belum mengirim tautan repositori.</span>`}
+                    </div>
+                  </div>
+                </div>
+
+                <form onsubmit="handleSaveScore(event, ${activePt.partisipasi_id}, ${juri.juri_id})" class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-display font-bold text-base text-pine">Form Penilaian</h4>
+                    ${existingScore ? `<span class="text-xs font-semibold text-forest">Sudah Dinilai (Mode Ubah)</span>` : ''}
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-pine mb-1">Skor (0.00 – 100.00)</label>
+                    <input id="juri-skor" type="number" step="0.5" value="${existingScore ? existingScore.skor : ''}" required placeholder="85.5" class="w-40 font-mono-data text-base font-semibold border border-paleSage rounded-ui px-3 py-2 bg-white text-pine" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-pine mb-1">Catatan Evaluasi</label>
+                    <textarea id="juri-catatan" rows="3" placeholder="Tuliskan masukan teknis untuk tim..." class="w-full text-sm border border-paleSage rounded-ui px-3 py-2 bg-white text-pine">${existingScore ? existingScore.catatan : ''}</textarea>
+                  </div>
+                  <div class="flex items-center justify-between pt-2">
+                    <span class="text-xs text-hunter">Menyimpan skor langsung memperbarui Peringkat Publik.</span>
+                    <button type="submit" class="px-5 py-2.5 rounded-ui bg-emeraldAction hover:bg-forest text-white text-sm font-semibold transition-colors">
+                      Simpan Skor
+                    </button>
+                  </div>
+                </form>
+              ` : `<div class="text-sm text-hunter">Pilih tim dari antrean untuk mulai menilai.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW: PANITIA (Admin Dashboard — P1, P3, P5, P6)
+    // =========================================================================
+    function renderPanitia() {
+      const navItems = [
+        { id: 'laporan', label: 'Ringkasan & Laporan' },
+        { id: 'tim', label: 'Tim & Verifikasi' },
+        { id: 'babak', label: 'Manajemen Babak' },
+        { id: 'master', label: 'Data Master' },
+      ];
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Forest Sidebar -->
+          <aside class="lg:col-span-3">
+            <div class="bg-forest text-mist rounded-ui border border-hunter p-4 space-y-1.5">
+              <div class="px-3 py-2 border-b border-hunter mb-2">
+                <div class="font-display font-bold text-white text-base">Panel Panitia</div>
+                <div class="text-xs text-softMint">Composio Edisi 2026</div>
+              </div>
+              ${navItems.map(item => `
+                <button onclick="state.panitiaTab='${item.id}'; render();"
+                  class="w-full text-left px-3 py-2.5 rounded-ui text-sm font-semibold transition-colors ${state.panitiaTab === item.id ? 'bg-pine text-mint border border-hunter' : 'text-paleSage hover:bg-hunter/40'}">
+                  ${item.label}
+                </button>
+              `).join('')}
+            </div>
+          </aside>
+
+          <!-- Light Workspace -->
+          <section class="lg:col-span-9 space-y-6">
+            ${state.panitiaTab === 'laporan' ? renderPanitiaLaporan() : ''}
+            ${state.panitiaTab === 'tim' ? renderPanitiaTim() : ''}
+            ${state.panitiaTab === 'babak' ? renderPanitiaBabak() : ''}
+            ${state.panitiaTab === 'master' ? renderPanitiaMaster() : ''}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPanitiaLaporan() {
+      // F-15: Pemasukan
+      const regRevenue = DB.pembayaran.filter(p => p.status === 'terverifikasi').reduce((s, p) => s + Number(p.jumlah), 0);
+      const sponsorRevenue = DB.kontrak_sponsor.reduce((s, k) => s + Number(k.nilai_kontrak), 0);
+      const totalRevenue = regRevenue + sponsorRevenue;
+      const pendingPay = DB.pembayaran.filter(p => p.status === 'menunggu').length;
+
+      // F-16: Partisipasi per Departemen
+      const deptStats = DB.departemen.map(d => {
+        const mhsIds = DB.mahasiswa.filter(m => m.departemen_id === d.departemen_id).map(m => m.nrp);
+        const participatingNrps = new Set(DB.anggota_tim.filter(a => mhsIds.includes(a.nrp)).map(a => a.nrp));
+        const teamIds = new Set(DB.anggota_tim.filter(a => mhsIds.includes(a.nrp)).map(a => a.tim_id));
+        return { nama: d.nama_departemen, fakultas: d.fakultas, peserta: participatingNrps.size, tim: teamIds.size };
+      }).sort((a, b) => b.peserta - a.peserta);
+      const maxPeserta = Math.max(1, ...deptStats.map(x => x.peserta));
+
+      // F-17: Statistik Submisi
+      const verdicts = ['AC', 'WA', 'TLE', 'RE', 'CE', 'pending'].map(v => ({
+        verdict: v,
+        count: DB.submisi.filter(s => s.verdict === v).length,
+      }));
+      const langStats = DB.bahasa_pemrograman.map(b => ({
+        nama: `${b.nama_bahasa} ${b.versi}`,
+        count: DB.submisi.filter(s => s.bahasa_id === b.bahasa_id).length,
+      })).filter(x => x.count > 0).sort((a, b) => b.count - a.count);
+
+      return `
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white border border-paleSage rounded-ui p-4">
+            <div class="text-xs text-hunter">Total Tim</div>
+            <div class="font-mono-data text-2xl font-bold text-pine mt-1">${DB.tim.length}</div>
+          </div>
+          <div class="bg-white border border-paleSage rounded-ui p-4">
+            <div class="text-xs text-hunter">Total Pemasukan</div>
+            <div class="font-mono-data text-lg font-bold text-forest mt-1">${fmtRp(totalRevenue)}</div>
+          </div>
+          <div class="bg-white border border-paleSage rounded-ui p-4">
+            <div class="text-xs text-hunter">Menunggu Verifikasi</div>
+            <div class="font-mono-data text-2xl font-bold text-amberText mt-1">${pendingPay}</div>
+          </div>
+          <div class="bg-white border border-paleSage rounded-ui p-4">
+            <div class="text-xs text-hunter">Total Submisi</div>
+            <div class="font-mono-data text-2xl font-bold text-pine mt-1">${DB.submisi.length}</div>
+          </div>
+        </div>
+
+        <!-- F-15 Financial Breakdown -->
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-pine">Rekap Pemasukan Edisi 2026 (F-15)</h3>
+            <button onclick="state.showSqlPanel.f15=!state.showSqlPanel.f15; render();" class="font-mono-data text-xs px-2.5 py-1 rounded border border-paleSage bg-white text-hunter">Inspect SQL</button>
+          </div>
+          ${state.showSqlPanel.f15 ? `
+            <pre class="bg-pine text-paleSage p-3 font-mono-data text-xs overflow-x-auto">SELECT e.tahun,
+  COALESCE((SELECT SUM(p.jumlah) FROM pembayaran p JOIN tim t ON t.tim_id=p.tim_id
+            JOIN cabang_lomba c ON c.cabang_id=t.cabang_id
+            WHERE c.edisi_id=e.edisi_id AND p.status='terverifikasi'), 0) AS pemasukan_daftar,
+  COALESCE((SELECT SUM(k.nilai_kontrak) FROM kontrak_sponsor k WHERE k.edisi_id=e.edisi_id), 0) AS pemasukan_sponsor
+FROM edisi e;</pre>
+          ` : ''}
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="border border-paleSage rounded-ui p-4 bg-crisp">
+              <div class="text-xs text-hunter">Pendaftaran Terverifikasi</div>
+              <div class="font-mono-data text-xl font-bold text-pine mt-1">${fmtRp(regRevenue)}</div>
+            </div>
+            <div class="border border-paleSage rounded-ui p-4 bg-crisp">
+              <div class="text-xs text-hunter">Kontrak Sponsor (${DB.kontrak_sponsor.length} perusahaan)</div>
+              <div class="font-mono-data text-xl font-bold text-forest mt-1">${fmtRp(sponsorRevenue)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- F-16 Department Participation -->
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-pine">Partisipasi per Departemen (F-16)</h3>
+            <button onclick="state.showSqlPanel.f16=!state.showSqlPanel.f16; render();" class="font-mono-data text-xs px-2.5 py-1 rounded border border-paleSage bg-white text-hunter">Inspect SQL</button>
+          </div>
+          ${state.showSqlPanel.f16 ? `
+            <pre class="bg-pine text-paleSage p-3 font-mono-data text-xs overflow-x-auto">SELECT d.nama_departemen, COUNT(DISTINCT a.nrp) AS jumlah_peserta, COUNT(DISTINCT a.tim_id) AS jumlah_tim
+FROM departemen d
+LEFT JOIN mahasiswa m ON m.departemen_id = d.departemen_id
+LEFT JOIN anggota_tim a ON a.nrp = m.nrp
+GROUP BY d.departemen_id, d.nama_departemen ORDER BY jumlah_peserta DESC;</pre>
+          ` : ''}
+          <div class="p-5 space-y-3">
+            ${deptStats.map(d => `
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-pine">${d.nama} <span class="text-hunter font-normal">(${d.fakultas})</span></span>
+                  <span class="font-mono-data text-hunter">${d.peserta} peserta · ${d.tim} tim</span>
+                </div>
+                <div class="w-full h-2.5 bg-mist rounded-full overflow-hidden">
+                  <div class="h-full bg-emeraldAction" style="width: ${Math.round((d.peserta / maxPeserta) * 100)}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- F-17 Submission Stats -->
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-pine">Statistik Submisi per Verdict & Bahasa (F-17)</h3>
+            <button onclick="state.showSqlPanel.f17=!state.showSqlPanel.f17; render();" class="font-mono-data text-xs px-2.5 py-1 rounded border border-paleSage bg-white text-hunter">Inspect SQL</button>
+          </div>
+          ${state.showSqlPanel.f17 ? `
+            <pre class="bg-pine text-paleSage p-3 font-mono-data text-xs overflow-x-auto">SELECT verdict, COUNT(*) AS total FROM submisi GROUP BY verdict;
+SELECT b.nama_bahasa, COUNT(s.submisi_id) AS total
+FROM submisi s JOIN bahasa_pemrograman b ON b.bahasa_id = s.bahasa_id
+GROUP BY b.nama_bahasa ORDER BY total DESC;</pre>
+          ` : ''}
+          <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <div class="text-xs font-semibold text-hunter mb-2">Distribusi Verdict</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${verdicts.map(v => `
+                  <div class="border border-paleSage rounded-ui p-2.5 bg-crisp flex items-center justify-between">
+                    ${statusBadge(v.verdict)}
+                    <span class="font-mono-data font-bold text-sm text-pine">${v.count}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-hunter mb-2">Bahasa Terpopuler</div>
+              <div class="space-y-2">
+                ${langStats.map(l => `
+                  <div class="flex items-center justify-between text-xs border-b border-paleSage/50 pb-1.5">
+                    <span class="font-mono-data text-pine">${l.nama}</span>
+                    <span class="font-mono-data font-semibold text-forest">${l.count} submisi</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPanitiaTim() {
+      let teams = DB.tim.slice();
+      if (state.panitiaFilterCabang !== 'all') {
+        teams = teams.filter(t => t.cabang_id === Number(state.panitiaFilterCabang));
+      }
+      if (state.panitiaFilterBayar !== 'all') {
+        teams = teams.filter(t => {
+          const p = getLatestPayment(t.tim_id);
+          return (p ? p.status : 'belum') === state.panitiaFilterBayar;
+        });
+      }
+      if (state.panitiaFilterKelolosan !== 'all') {
+        teams = teams.filter(t => {
+          const pts = DB.partisipasi_tahap.filter(pt => pt.tim_id === t.tim_id);
+          const last = pts[pts.length - 1];
+          return (last ? last.status : 'belum') === state.panitiaFilterKelolosan;
+        });
+      }
+
+      return `
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-bold text-lg text-pine">Tim & Verifikasi Pembayaran (F-06, F-12)</h2>
+            <div class="flex flex-wrap gap-2">
+              <select onchange="state.panitiaFilterCabang=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2.5 py-1.5 bg-white">
+                <option value="all">Semua Cabang</option>
+                ${DB.cabang_lomba.map(c => `<option value="${c.cabang_id}" ${String(state.panitiaFilterCabang)===String(c.cabang_id)?'selected':''}>${c.nama_cabang}</option>`).join('')}
+              </select>
+              <select onchange="state.panitiaFilterBayar=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2.5 py-1.5 bg-white">
+                <option value="all">Semua Status Bayar</option>
+                <option value="menunggu" ${state.panitiaFilterBayar==='menunggu'?'selected':''}>menunggu</option>
+                <option value="terverifikasi" ${state.panitiaFilterBayar==='terverifikasi'?'selected':''}>terverifikasi</option>
+                <option value="ditolak" ${state.panitiaFilterBayar==='ditolak'?'selected':''}>ditolak</option>
+              </select>
+              <select onchange="state.panitiaFilterKelolosan=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2.5 py-1.5 bg-white">
+                <option value="all">Semua Kelolosan</option>
+                <option value="berjalan" ${state.panitiaFilterKelolosan==='berjalan'?'selected':''}>berjalan</option>
+                <option value="lolos" ${state.panitiaFilterKelolosan==='lolos'?'selected':''}>lolos</option>
+                <option value="gugur" ${state.panitiaFilterKelolosan==='gugur'?'selected':''}>gugur</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-paleSage text-hunter">
+                  <th class="py-3 px-4 font-semibold">Tim & Ketua</th>
+                  <th class="py-3 px-4 font-semibold">Cabang</th>
+                  <th class="py-3 px-4 font-semibold">Status Bayar</th>
+                  <th class="py-3 px-4 font-semibold text-right">Aksi Verifikasi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-paleSage/60">
+                ${teams.map(t => {
+                  const cb = getCabang(t.cabang_id);
+                  const ketua = getMhs(t.ketua_nrp);
+                  const pay = getLatestPayment(t.tim_id);
+                  return `
+                    <tr class="hover:bg-mist/30">
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-sm text-pine">${t.nama_tim}</div>
+                        <div class="font-mono-data text-hunter">${ketua.nrp} · ${ketua.nama_lengkap}</div>
+                      </td>
+                      <td class="py-3 px-4 text-pine">${cb.nama_cabang}</td>
+                      <td class="py-3 px-4">${pay ? statusBadge(pay.status) : statusBadge('belum bayar')}</td>
+                      <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        ${pay ? `<button onclick="openBuktiModal('${pay.bukti_url}','${t.nama_tim}','${pay.status}')" class="px-2.5 py-1 rounded border border-paleSage bg-white text-hunter hover:text-pine font-semibold">Bukti</button>` : ''}
+                        ${pay && pay.status === 'menunggu' ? `
+                          <button onclick="handleVerifyPayment(${pay.pembayaran_id}, 'terverifikasi')" class="px-2.5 py-1 rounded bg-emeraldAction text-white font-semibold hover:bg-forest">Verifikasi</button>
+                          <button onclick="handleVerifyPayment(${pay.pembayaran_id}, 'ditolak')" class="px-2.5 py-1 rounded bg-terraBg text-terraText border border-red-200 font-semibold">Tolak</button>
+                        ` : ''}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPanitiaBabak() {
+      const cb = getCabang(state.panitiaBabakCabangId);
+      const tahaps = DB.tahap.filter(t => t.cabang_id === cb.cabang_id);
+      if (tahaps.length && !tahaps.some(t => t.tahap_id === state.panitiaBabakTahapId)) {
+        state.panitiaBabakTahapId = tahaps[0].tahap_id;
+      }
+      const activeTahap = getTahap(state.panitiaBabakTahapId);
+      const nextTahap = tahaps.find(t => t.urutan === activeTahap.urutan + 1);
+      const parts = DB.partisipasi_tahap.filter(pt => pt.tahap_id === activeTahap.tahap_id);
+
+      return `
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-lg text-pine">Manajemen Babak & Kelolosan (F-07, BR-11)</h2>
+              <p class="text-xs text-hunter">Tim hanya dapat masuk ke babak berikutnya jika berstatus lolos pada babak sebelumnya.</p>
+            </div>
+            <div class="flex gap-2">
+              <select onchange="state.panitiaBabakCabangId=Number(this.value); render();" class="text-xs font-semibold border border-paleSage rounded-ui px-2.5 py-1.5 bg-white">
+                ${DB.cabang_lomba.map(c => `<option value="${c.cabang_id}" ${c.cabang_id===cb.cabang_id?'selected':''}>${c.nama_cabang}</option>`).join('')}
+              </select>
+              <select onchange="state.panitiaBabakTahapId=Number(this.value); render();" class="text-xs font-semibold border border-paleSage rounded-ui px-2.5 py-1.5 bg-white">
+                ${tahaps.map(t => `<option value="${t.tahap_id}" ${t.tahap_id===activeTahap.tahap_id?'selected':''}>Babak ${t.urutan}: ${t.nama_tahap}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-paleSage text-hunter">
+                  <th class="py-3 px-4 font-semibold">Nama Tim</th>
+                  <th class="py-3 px-4 font-semibold">Status Babak</th>
+                  <th class="py-3 px-4 font-semibold text-right">Ubah Status & Promosi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-paleSage/60">
+                ${parts.length ? parts.map(pt => {
+                  const tim = getTim(pt.tim_id);
+                  const alreadyInNext = nextTahap && DB.partisipasi_tahap.some(x => x.tim_id === tim.tim_id && x.tahap_id === nextTahap.tahap_id);
+                  return `
+                    <tr class="hover:bg-mist/30">
+                      <td class="py-3 px-4 font-semibold text-sm text-pine">${tim.nama_tim}</td>
+                      <td class="py-3 px-4">${statusBadge(pt.status)}</td>
+                      <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="handleSetPartisipasiStatus(${pt.partisipasi_id}, 'lolos')" class="px-2.5 py-1 rounded bg-mist text-forest border border-paleSage font-semibold">Lolos</button>
+                        <button onclick="handleSetPartisipasiStatus(${pt.partisipasi_id}, 'gugur')" class="px-2.5 py-1 rounded bg-terraBg text-terraText border border-red-200 font-semibold">Gugur</button>
+                        ${nextTahap ? `
+                          <button onclick="handlePromoteTeam(${tim.tim_id}, ${activeTahap.tahap_id}, ${nextTahap.tahap_id})"
+                            class="px-2.5 py-1 rounded font-semibold ${alreadyInNext ? 'bg-crisp text-hunter border border-paleSage' : 'bg-pine text-mist'}">
+                            ${alreadyInNext ? 'Sudah di ' + nextTahap.nama_tahap : 'Masukkan ke ' + nextTahap.nama_tahap}
+                          </button>
+                        ` : ''}
+                      </td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="3" class="py-6 text-center text-hunter">Belum ada tim di babak ini.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPanitiaMaster() {
+      const q = state.searchMhsQuery.trim().toLowerCase();
+      let mhsList = DB.mahasiswa.filter(m => {
+        const matchQ = !q || m.nrp.includes(q) || m.nama_lengkap.toLowerCase().includes(q);
+        const matchD = state.searchMhsDept === 'all' || m.departemen_id === Number(state.searchMhsDept);
+        const matchA = state.searchMhsAngkatan === 'all' || m.angkatan === Number(state.searchMhsAngkatan);
+        return matchQ && matchD && matchA;
+      });
+
+      return `
+        <div class="bg-white border border-paleSage rounded-ui overflow-hidden">
+          <div class="p-4 border-b border-paleSage bg-crisp flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-bold text-lg text-pine">Data Master (F-01 – F-04, F-10, F-11)</h2>
+            <div class="flex gap-1.5">
+              ${[
+                { id: 'mahasiswa', label: 'Mahasiswa' },
+                { id: 'juri', label: 'Juri' },
+                { id: 'sponsor', label: 'Sponsor & Kontrak' },
+              ].map(t => `
+                <button onclick="state.panitiaMasterSub='${t.id}'; render();" class="px-3 py-1.5 text-xs font-semibold rounded-ui border ${state.panitiaMasterSub===t.id ? 'bg-pine text-mist border-pine' : 'bg-white text-hunter border-paleSage'}">${t.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.panitiaMasterSub === 'mahasiswa' ? `
+            <div class="p-4 border-b border-paleSage flex flex-wrap gap-2">
+              <input type="text" value="${state.searchMhsQuery}" oninput="state.searchMhsQuery=this.value; render();" placeholder="Cari NRP atau nama mahasiswa..." class="flex-1 min-w-[200px] text-xs border border-paleSage rounded-ui px-3 py-2 bg-white" />
+              <select onchange="state.searchMhsDept=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2.5 py-2 bg-white">
+                <option value="all">Semua Departemen</option>
+                ${DB.departemen.map(d => `<option value="${d.departemen_id}" ${String(state.searchMhsDept)===String(d.departemen_id)?'selected':''}>${d.nama_departemen}</option>`).join('')}
+              </select>
+              <select onchange="state.searchMhsAngkatan=this.value; render();" class="text-xs border border-paleSage rounded-ui px-2.5 py-2 bg-white">
+                <option value="all">Semua Angkatan</option>
+                ${[2023, 2024, 2025].map(a => `<option value="${a}" ${String(state.searchMhsAngkatan)===String(a)?'selected':''}>${a}</option>`).join('')}
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-paleSage text-hunter">
+                    <th class="py-2.5 px-4 font-semibold">NRP</th>
+                    <th class="py-2.5 px-4 font-semibold">Nama Lengkap</th>
+                    <th class="py-2.5 px-4 font-semibold">Departemen</th>
+                    <th class="py-2.5 px-4 font-semibold">Angkatan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-paleSage/60">
+                  ${mhsList.map(m => `
+                    <tr class="hover:bg-mist/30">
+                      <td class="py-2.5 px-4 font-mono-data font-semibold text-pine">${m.nrp}</td>
+                      <td class="py-2.5 px-4 text-pine">${m.nama_lengkap}</td>
+                      <td class="py-2.5 px-4 text-hunter">${getDept(m.departemen_id).nama_departemen}</td>
+                      <td class="py-2.5 px-4 font-mono-data text-hunter">${m.angkatan}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+
+          ${state.panitiaMasterSub === 'juri' ? `
+            <div class="divide-y divide-paleSage/60">
+              ${DB.juri.map(j => `
+                <div class="p-4 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-semibold text-sm text-pine">${j.nama_juri}</div>
+                    <div class="text-hunter mt-0.5">${j.keahlian} · <span class="font-mono-data">${j.email}</span></div>
+                  </div>
+                  ${statusBadge(j.asal)}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${state.panitiaMasterSub === 'sponsor' ? `
+            <div class="p-4 space-y-4">
+              <div class="divide-y divide-paleSage/60 border border-paleSage rounded-ui">
+                ${DB.kontrak_sponsor.map(k => {
+                  const sp = DB.sponsor.find(s => s.sponsor_id === k.sponsor_id);
+                  return `
+                    <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span class="font-semibold text-sm text-pine">${sp.nama_perusahaan}</span>
+                        <span class="ml-2">${statusBadge(k.paket)}</span>
+                        <div class="text-hunter mt-0.5">${sp.bidang_industri} · Kontrak: ${k.tgl_kontrak}</div>
+                      </div>
+                      <div class="font-mono-data font-bold text-sm text-forest">${fmtRp(k.nilai_kontrak)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MUTATION HANDLERS (Enforcing Business Rules BR-05 .. BR-15)
+    // =========================================================================
+    function addDraftMember() {
+      const sel = document.getElementById('reg-add-nrp');
+      if (sel && sel.value && !state.draftMembers.includes(sel.value)) {
+        state.draftMembers.push(sel.value);
+        render();
+      }
+    }
+
+    function removeDraftMember(nrp) {
+      state.draftMembers = state.draftMembers.filter(x => x !== nrp);
+      render();
+    }
+
+    function handleRegisterTeam(e) {
+      e.preventDefault();
+      const cabangId = Number(document.getElementById('reg-cabang').value);
+      const namaTim = document.getElementById('reg-nama-tim').value.trim();
+      const cabang = getCabang(cabangId);
+
+      // BR-05: Unique nama_tim per cabang
+      if (DB.tim.some(t => t.cabang_id === cabangId && t.nama_tim.toLowerCase() === namaTim.toLowerCase())) {
+        return showToast(`Nama tim "${namaTim}" sudah digunakan pada cabang ${cabang.nama_cabang}.`, 'error', 'BR-05 · UNIQUE (cabang_id, nama_tim)');
+      }
+
+      // BR-08: Member count within min_anggota..maks_anggota
+      if (state.draftMembers.length < cabang.min_anggota || state.draftMembers.length > cabang.maks_anggota) {
+        return showToast(`Jumlah anggota (${state.draftMembers.length}) harus antara ${cabang.min_anggota} hingga ${cabang.maks_anggota} orang.`, 'error', 'BR-08 · Trigger batas anggota');
+      }
+
+      // BR-09: Quota check
+      const currentCount = DB.tim.filter(t => t.cabang_id === cabangId).length;
+      if (currentCount >= cabang.kuota_tim) {
+        return showToast(`Kuota cabang ${cabang.nama_cabang} sudah penuh (${cabang.kuota_tim} tim).`, 'error', 'BR-09 · Trigger kuota cabang');
+      }
+
+      // BR-06: One team per student per branch
+      for (const nrp of state.draftMembers) {
+        if (DB.anggota_tim.some(a => a.nrp === nrp && a.cabang_id === cabangId)) {
+          const m = getMhs(nrp);
+          return showToast(`Mahasiswa ${m.nama_lengkap} (${nrp}) sudah terdaftar di tim lain pada cabang ${cabang.nama_cabang}.`, 'error', 'BR-06 · UNIQUE (nrp, cabang_id)');
+        }
+      }
+
+      // Insert tim + anggota_tim (single transaction)
+      const newTimId = Math.max(...DB.tim.map(t => t.tim_id)) + 1;
+      DB.tim.push({
+        tim_id: newTimId,
+        cabang_id: cabangId,
+        ketua_nrp: state.activeMahasiswaNrp,
+        nama_tim: namaTim,
+        tgl_daftar: nowTimestamp(),
+      });
+      state.draftMembers.forEach(nrp => {
+        DB.anggota_tim.push({ tim_id: newTimId, nrp, cabang_id: cabangId });
+      });
+
+      state.selectedPesertaTimId = newTimId;
+      state.pesertaTab = 'bayar';
+      showToast(`Tim "${namaTim}" berhasil didaftarkan. Lanjutkan ke pembayaran.`);
+      render();
+    }
+
+    function handleSubmitPayment(e, timId, jumlah) {
+      e.preventDefault();
+      const metode = document.getElementById('pay-metode').value;
+      const bukti_url = document.getElementById('pay-url').value.trim();
+      const newId = Math.max(...DB.pembayaran.map(p => p.pembayaran_id)) + 1;
+      DB.pembayaran.push({
+        pembayaran_id: newId,
+        tim_id: timId,
+        jumlah,
+        metode,
+        bukti_url,
+        status: 'menunggu',
+        tgl_bayar: nowTimestamp(),
+      });
+      showToast('Bukti pembayaran dikirim. Menunggu verifikasi panitia.');
+      render();
+    }
+
+    function handleNewSubmission(e, partisipasiId, cabangId, isProj) {
+      e.preventDefault();
+      const bahasaId = Number(document.getElementById('sub-bahasa').value);
+      const allowed = DB.cabang_bahasa.some(cb => cb.cabang_id === cabangId && cb.bahasa_id === bahasaId);
+
+      // BR-13: Allowed language trigger check
+      if (!allowed) {
+        const b = getBahasa(bahasaId);
+        return showToast(`Bahasa ${b.nama_bahasa} ${b.versi} tidak diizinkan pada cabang ini.`, 'error', 'BR-13 · Trigger cabang_bahasa');
+      }
+
+      const newId = Math.max(...DB.submisi.map(s => s.submisi_id)) + 1;
+      const kode_soal = isProj ? null : document.getElementById('sub-soal').value.trim().toUpperCase();
+      const repo_url = isProj ? document.getElementById('sub-repo').value.trim() : null;
+      const verdicts = ['AC', 'AC', 'WA', 'TLE'];
+      const simVerdict = isProj ? 'AC' : verdicts[Math.floor(Math.random() * verdicts.length)];
+
+      DB.submisi.push({
+        submisi_id: newId,
+        partisipasi_id: partisipasiId,
+        bahasa_id: bahasaId,
+        kode_soal,
+        waktu_submit: nowTimestamp(),
+        verdict: simVerdict,
+        repo_url,
+      });
+
+      showToast(`Submisi tercatat dengan verdict ${simVerdict}.`);
+      render();
+    }
+
+    function handleSaveScore(e, partisipasiId, juriId) {
+      e.preventDefault();
+      const skor = Number(document.getElementById('juri-skor').value);
+      const catatan = document.getElementById('juri-catatan').value.trim();
+
+      // BR-15: Range 0..100
+      if (isNaN(skor) || skor < 0 || skor > 100) {
+        return showToast('Skor harus berada dalam rentang 0 hingga 100.', 'error', 'BR-15 · CHECK (skor BETWEEN 0 AND 100)');
+      }
+
+      const existing = DB.penilaian.find(pn => pn.partisipasi_id === partisipasiId && pn.juri_id === juriId);
+      if (existing) {
+        existing.skor = skor;
+        existing.catatan = catatan;
+      } else {
+        DB.penilaian.push({ partisipasi_id: partisipasiId, juri_id: juriId, skor, catatan });
+      }
+      showToast(`Skor ${skor} tersimpan. Peringkat publik diperbarui.`);
+      render();
+    }
+
+    function handleVerifyPayment(pembayaranId, newStatus) {
+      const p = DB.pembayaran.find(x => x.pembayaran_id === pembayaranId);
+      if (!p) return;
+      p.status = newStatus;
+      // Auto-enroll to round 1 if verified and not yet enrolled
+      if (newStatus === 'terverifikasi') {
+        const tim = getTim(p.tim_id);
+        const round1 = DB.tahap.find(th => th.cabang_id === tim.cabang_id && th.urutan === 1);
+        if (round1 && !DB.partisipasi_tahap.some(pt => pt.tim_id === tim.tim_id && pt.tahap_id === round1.tahap_id)) {
+          const newPtId = Math.max(...DB.partisipasi_tahap.map(x => x.partisipasi_id)) + 1;
+          DB.partisipasi_tahap.push({ partisipasi_id: newPtId, tim_id: tim.tim_id, tahap_id: round1.tahap_id, status: 'berjalan' });
+        }
+      }
+      showToast(`Status pembayaran diperbarui menjadi ${newStatus}.`, newStatus === 'ditolak' ? 'warning' : 'success');
+      render();
+    }
+
+    function handleSetPartisipasiStatus(partisipasiId, status) {
+      const pt = DB.partisipasi_tahap.find(x => x.partisipasi_id === partisipasiId);
+      if (pt) {
+        pt.status = status;
+        showToast(`Status kelolosan tim diubah menjadi ${status}.`);
+        render();
+      }
+    }
+
+    function handlePromoteTeam(timId, currentTahapId, nextTahapId) {
+      const curr = DB.partisipasi_tahap.find(x => x.tim_id === timId && x.tahap_id === currentTahapId);
+      // BR-11: Must pass previous round
+      if (!curr || curr.status !== 'lolos') {
+        return showToast('Tim belum berstatus lolos pada babak sebelumnya, tidak dapat masuk ke babak berikutnya.', 'error', 'BR-11 · Trigger kelolosan babak');
+      }
+      if (DB.partisipasi_tahap.some(x => x.tim_id === timId && x.tahap_id === nextTahapId)) {
+        return showToast('Tim sudah tercatat pada babak tersebut.', 'warning', 'BR-12 · UNIQUE (tim_id, tahap_id)');
+      }
+      const newId = Math.max(...DB.partisipasi_tahap.map(x => x.partisipasi_id)) + 1;
+      DB.partisipasi_tahap.push({ partisipasi_id: newId, tim_id: timId, tahap_id: nextTahapId, status: 'berjalan' });
+      showToast('Tim berhasil dimasukkan ke babak berikutnya.');
+      render();
+    }
+
+    // =========================================================================
+    // 9. ROUTER & RENDER LOOP
+    // =========================================================================
+    function switchRole(role) {
+      state.role = role;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      // Update top role switcher active state
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const active = btn.dataset.roleBtn === state.role;
+        btn.className = `role-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-[6px] transition-colors whitespace-nowrap ${
+          active ? 'bg-pine text-mist' : 'text-hunter hover:text-pine hover:bg-mist/60'
+        }`;
+      });
+
+      const root = document.getElementById('app-root');
+      if (state.role === 'publik') root.innerHTML = renderPublik();
+      else if (state.role === 'peserta') root.innerHTML = renderPeserta();
+      else if (state.role === 'juri') root.innerHTML = renderJuri();
+      else if (state.role === 'panitia') root.innerHTML = renderPanitia();
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { query, queryOne } from "@/lib/db";
+import { getPartisipasiTim, getSubmisi } from "@/lib/queries/peserta";
+import { isProjectCategory, waktu } from "@/lib/format";
+import { kirimSubmisiAction } from "../../../actions";
+import { SubmisiForm } from "../../../forms";
+import { Badge, Card, Empty, SectionTitle } from "@/components/ui";
+
+export const dynamic = "force-dynamic";
+
+export default async function SubmisiPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const session = await requireRole("mahasiswa");
+  const timId = Number((await params).id);
+
+  const tim = await queryOne<{ tim_id: number; nama_tim: string; nama_cabang: string; kategori: string }>(
+    `select t.tim_id, t.nama_tim, c.nama_cabang, c.kategori
+       from tim t join cabang_lomba c on c.cabang_id = t.cabang_id
+      where t.tim_id = $1
+        and exists (select 1 from anggota_tim a where a.tim_id = t.tim_id and a.nrp = $2)`,
+    [timId, session.mahasiswaNrp],
+  );
+
+  if (!tim) notFound();
+
+  const partisipasi = await getPartisipasiTim(timId);
+  const bahasa = await query<{ bahasa_id: number; nama_bahasa: string; versi: string }>(
+    `select b.bahasa_id, b.nama_bahasa, b.versi
+       from cabang_bahasa cb join bahasa_pemrograman b on b.bahasa_id = cb.bahasa_id
+      where cb.cabang_id = (select cabang_id from tim where tim_id = $1)
+      order by b.nama_bahasa`,
+    [timId],
+  );
+
+  const daftar = await Promise.all(
+    partisipasi.map(async (p) => ({ ...p, riwayat: await getSubmisi(p.partisipasi_id) })),
+  );
+
+  const proyek = isProjectCategory(tim.kategori);
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div>
+        <Link href="/peserta" className="text-xs font-semibold text-emerald-action">
+          ← Dasbor peserta
+        </Link>
+        <h1 className="font-display text-2xl font-bold text-pine mt-2">
+          Submisi · {tim.nama_tim}
+        </h1>
+        <p className="text-sm text-hunter mt-1">
+          {tim.nama_cabang} · {proyek ? "berbasis proyek" : "berbasis soal"}
+        </p>
+      </div>
+
+      {daftar.length === 0 ? (
+        <Empty>Tim belum masuk babak mana pun.</Empty>
+      ) : (
+        daftar.map((p) => (
+          <Card key={p.partisipasi_id} className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <SectionTitle title={`${p.urutan}. ${p.nama_tahap}`} />
+              <Badge tone={p.status === "lolos" ? "success" : p.status === "gugur" ? "danger" : "warning"}>
+                {p.status}
+              </Badge>
+            </div>
+
+            <SubmisiForm
+              action={kirimSubmisiAction}
+              partisipasiId={p.partisipasi_id}
+              bahasa={bahasa}
+              isProyek={proyek}
+            />
+
+            <div>
+              <p className="text-xs font-semibold text-hunter uppercase tracking-wide mb-2">
+                Riwayat submisi
+              </p>
+              {p.riwayat.length === 0 ? (
+                <p className="text-sm text-hunter">Belum ada submisi.</p>
+              ) : (
+                <ul className="divide-y divide-pale-sage">
+                  {p.riwayat.map((s) => (
+                    <li key={s.submisi_id} className="py-2 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-mono-data text-pine">
+                          {s.kode_soal ?? s.repo_url ?? "-"}
+                        </p>
+                        <p className="text-xs text-hunter">
+                          {s.nama_bahasa} · {waktu(s.waktu_submit)}
+                        </p>
+                      </div>
+                      <Badge
+                        tone={
+                          s.verdict === "AC"
+                            ? "success"
+                            : s.verdict === "pending"
+                              ? "warning"
+                              : "danger"
+                        }
+                      >
+                        {s.verdict}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Card>
+        ))
+      )}
+    </div>
+  );
+}
