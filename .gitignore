@@ -7,6 +7,7 @@ build/
 .env
 .env.local
 .env.*.local
+.env.hosted
 
 supabase/.temp/
 supabase/.branches/
@@ -19,3 +20,6 @@ Thumbs.db
 
 .secrets/
 scripts/smoke-*.cjs
+
+.vercel
+.env*
