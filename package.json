@@ -9,7 +9,10 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:status": "supabase status"
+    "db:status": "supabase status",
+    "db:push": "supabase db push --remote --yes",
+    "db:seed-hosted": "node scripts/seed-hosted.cjs",
+    "db:check-hosted": "node scripts/check-hosted-pooler.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

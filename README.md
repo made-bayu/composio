@@ -89,10 +89,20 @@ docker exec -i supabase_db_fp_sbd_composio \
 
 ## Deploy (Supabase hosted + Vercel)
 
-1. `supabase link --project-ref <ref>`
-2. `supabase db push`
-3. Set env Vercel: `DATABASE_URL` (pooler `:6543`), `DATABASE_SSL=true`,
-   `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`.
-4. `vercel --prod`
+Proyek hosted: `fp_sbd` (`vexbkaajlkmbpltcvawi`, ap-southeast-2).
+Produksi: https://composio-gray.vercel.app
+
+```bash
+npm run db:push          # migrasi ke hosted
+npm run db:seed-hosted   # data demo fiktif (sekali saja)
+npm run db:check-hosted  # verifikasi view, akun, bcrypt, transaksi
+```
+
+Env Vercel (Production): `DATABASE_URL` (pooler `:6543` + `?pgbouncer=true`),
+`DATABASE_SSL=true`, `AUTH_SECRET`.
+
+```bash
+npx vercel --prod
+```
 
 Untuk serverless gunakan koneksi pooler (`:6543`), bukan `:5432`.
