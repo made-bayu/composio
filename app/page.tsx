@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { getCabang, getEdisiAktif, getSponsor, getTahap } from "@/lib/queries/public";
+import { getBerandaData } from "@/lib/queries/public";
 import { rupiah, isProjectCategory } from "@/lib/format";
 import { Badge, Card, Empty, SectionTitle, Stat } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const edisi = await getEdisiAktif();
-  const [cabang, sponsor] = await Promise.all([
-    getCabang(),
-    edisi ? getSponsor(edisi.edisi_id) : Promise.resolve([]),
-  ]);
+  const { edisi, cabang, sponsor } = await getBerandaData();
 
   const totalKuota = cabang.reduce((s, c) => s + c.kuota_tim, 0);
   const totalTerdaftar = cabang.reduce((s, c) => s + c.terdaftar, 0);

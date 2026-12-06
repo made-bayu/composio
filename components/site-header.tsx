@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
 import { roleLabel, type SessionUser } from "@/lib/auth";
@@ -7,23 +8,14 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-pale-sage">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group">
-          <span className="w-9 h-9 rounded-ui bg-pine text-mint flex items-center justify-center border border-hunter shrink-0">
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 21V9" />
-              <path d="M12 9C12 5 15.5 3 19 3C19 6.5 17 10 12 10" />
-              <path d="M12 13C12 9.5 8.5 7.5 5 7.5C5 11 7 14 12 14" />
-              <path d="M7 21h10" />
-            </svg>
-          </span>
+          <Image
+            src="/composio-mark.jpg"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="w-9 h-9 rounded-ui border border-hunter object-cover shrink-0"
+          />
           <span>
             <span className="block font-display font-bold text-lg leading-none text-pine tracking-tight">
               Composio

@@ -1,4 +1,4 @@
-import { getCabang, getBahasa, getTahap } from "@/lib/queries/public";
+import { getCabang, getSemuaBahasa, getSemuaTahap } from "@/lib/queries/public";
 import { rupiah, isProjectCategory } from "@/lib/format";
 import { Badge, Card, Empty, SectionTitle } from "@/components/ui";
 
@@ -6,14 +6,17 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Katalog Cabang" };
 
 export default async function KatalogPage() {
-  const cabang = await getCabang();
-  const detail = await Promise.all(
-    cabang.map(async (c) => ({
-      ...c,
-      bahasa: await getBahasa(c.cabang_id),
-      tahap: await getTahap(c.cabang_id),
-    })),
-  );
+  const [cabang, bahasa, tahap] = await Promise.all([
+    getCabang(),
+    getSemuaBahasa(),
+    getSemuaTahap(),
+  ]);
+
+  const detail = cabang.map((c) => ({
+    ...c,
+    bahasa: bahasa.get(c.cabang_id) ?? [],
+    tahap: tahap.get(c.cabang_id) ?? [],
+  }));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">

@@ -33,6 +33,10 @@ export const metadata: Metadata = {
   },
   description:
     "Platform kompetisi pemrograman: pendaftaran tim, pembayaran, submisi, penilaian juri, dan peringkat.",
+  icons: {
+    icon: "/composio-mark.jpg",
+    apple: "/composio-mark.jpg",
+  },
 };
 
 export default async function RootLayout({

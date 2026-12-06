@@ -157,3 +157,63 @@ export async function getBahasa(cabangId: number) {
     [cabangId],
   );
 }
+
+/** All branch -> language links in one round trip (avoids N+1). */
+export async function getSemuaBahasa(): Promise<
+  Map<number, { bahasa_id: number; nama_bahasa: string; versi: string }[]>
+> {
+  const rows = await query<{
+    cabang_id: number;
+    bahasa_id: number;
+    nama_bahasa: string;
+    versi: string;
+  }>(
+    `select cb.cabang_id, b.bahasa_id, b.nama_bahasa, b.versi
+       from cabang_bahasa cb
+       join bahasa_pemrograman b on b.bahasa_id = cb.bahasa_id
+      order by cb.cabang_id, b.nama_bahasa`,
+  );
+
+  const grouped = new Map<
+    number,
+    { bahasa_id: number; nama_bahasa: string; versi: string }[]
+  >();
+  for (const { cabang_id, ...rest } of rows) {
+    const list = grouped.get(cabang_id);
+    if (list) list.push(rest);
+    else grouped.set(cabang_id, [rest]);
+  }
+  return grouped;
+}
+
+/** All stages grouped by branch in one round trip (avoids N+1). */
+export async function getSemuaTahap(): Promise<Map<number, Tahap[]>> {
+  const rows = await getTahap(undefined);
+  const grouped = new Map<number, Tahap[]>();
+  for (const row of rows) {
+    const list = grouped.get(row.cabang_id);
+    if (list) list.push(row);
+    else grouped.set(row.cabang_id, [row]);
+  }
+  return grouped;
+}
+
+/** Home page payload in a single round trip. */
+export async function getBerandaData() {
+  const [edisi, cabang, sponsor] = await Promise.all([
+    getEdisiAktif(),
+    getCabang(),
+    query<Sponsor>(
+      `select s.sponsor_id, s.nama_perusahaan, s.bidang_industri,
+              k.paket, k.nilai_kontrak::text
+         from sponsor s
+         join kontrak_sponsor k on k.sponsor_id = s.sponsor_id
+        where k.edisi_id = (select edisi_id from edisi order by tahun desc limit 1)
+        order by case k.paket
+          when 'platinum' then 1 when 'gold' then 2
+          when 'silver' then 3 else 4 end,
+          s.nama_perusahaan`,
+    ),
+  ]);
+  return { edisi, cabang, sponsor };
+}

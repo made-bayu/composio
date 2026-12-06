@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
-import { getPartisipasiTim, getSubmisi } from "@/lib/queries/peserta";
+import { getPartisipasiTim } from "@/lib/queries/peserta";
 import { isProjectCategory, waktu } from "@/lib/format";
 import { kirimSubmisiAction } from "../../../actions";
 import { SubmisiForm } from "../../../forms";
@@ -37,9 +37,28 @@ export default async function SubmisiPage({
     [timId],
   );
 
-  const daftar = await Promise.all(
-    partisipasi.map(async (p) => ({ ...p, riwayat: await getSubmisi(p.partisipasi_id) })),
+  const semuaSubmisi = await query<{
+    partisipasi_id: number;
+    submisi_id: number;
+    kode_soal: string | null;
+    verdict: string;
+    waktu_submit: string;
+    repo_url: string | null;
+    nama_bahasa: string;
+  }>(
+    `select s.partisipasi_id, s.submisi_id, s.kode_soal, s.verdict,
+            s.waktu_submit::text, s.repo_url, b.nama_bahasa
+       from submisi s
+       join bahasa_pemrograman b on b.bahasa_id = s.bahasa_id
+      where s.partisipasi_id = any($1::int[])
+      order by s.waktu_submit desc`,
+    [partisipasi.map((p) => p.partisipasi_id)],
   );
+
+  const daftar = partisipasi.map((p) => ({
+    ...p,
+    riwayat: semuaSubmisi.filter((s) => s.partisipasi_id === p.partisipasi_id),
+  }));
 
   const proyek = isProjectCategory(tim.kategori);
 

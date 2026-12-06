@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { getTimMahasiswa, getMahasiswaByNrp, getPartisipasiTim, getPembayaran } from "@/lib/queries/peserta";
+import { getDasborPeserta } from "@/lib/queries/peserta";
 import { rupiah } from "@/lib/format";
 import { Badge, Card, Empty, SectionTitle, Stat } from "@/components/ui";
 
@@ -11,15 +11,7 @@ export default async function PesertaPage() {
   const session = await requireRole("mahasiswa");
   const nrp = session.mahasiswaNrp as string;
 
-  const [mhs, tims] = await Promise.all([
-    getMahasiswaByNrp(nrp),
-    getTimMahasiswa(nrp),
-  ]);
-
-  const aktif = tims[0] ?? null;
-  const [partisipasi, pembayaran] = aktif
-    ? await Promise.all([getPartisipasiTim(aktif.tim_id), getPembayaran(aktif.tim_id)])
-    : [[], []];
+  const { profil: mhs, tims, partisipasi, pembayaran } = await getDasborPeserta(nrp);
 
   const terverifikasi = tims.filter((t) => t.terdaftar_resmi).length;
 
@@ -103,7 +95,7 @@ export default async function PesertaPage() {
         )}
       </section>
 
-      {aktif ? (
+      {tims.length > 0 ? (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Card className="p-5">
             <h2 className="font-display font-bold text-pine">Babak</h2>

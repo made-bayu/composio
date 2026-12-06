@@ -143,3 +143,38 @@ export async function getKategoriCabang(cabangId: number): Promise<string | null
 }
 
 export { isProjectCategory };
+
+/** Dashboard payload in one round trip: profile, teams, stages, payments. */
+export async function getDasborPeserta(nrp: string) {
+  const [profil, tims, partisipasi, pembayaran] = await Promise.all([
+    getMahasiswaByNrp(nrp),
+    getTimMahasiswa(nrp),
+    query<Partisipasi & { nama_tim: string }>(
+      `select pt.partisipasi_id, pt.tim_id, pt.tahap_id, th.nama_tahap,
+              th.urutan, th.cabang_id, c.kategori, pt.status, t.nama_tim
+         from partisipasi_tahap pt
+         join tahap th on th.tahap_id = pt.tahap_id
+         join cabang_lomba c on c.cabang_id = th.cabang_id
+         join tim t on t.tim_id = pt.tim_id
+        where pt.tim_id in (select tim_id from anggota_tim where nrp = $1)
+        order by pt.tim_id, th.urutan`,
+      [nrp],
+    ),
+    query<{
+      pembayaran_id: number;
+      tim_id: number;
+      jumlah: string;
+      metode: string | null;
+      status: string;
+      tgl_bayar: string;
+    }>(
+      `select pembayaran_id, tim_id, jumlah::text, metode, status, tgl_bayar::text
+         from pembayaran
+        where tim_id in (select tim_id from anggota_tim where nrp = $1)
+        order by tgl_bayar desc`,
+      [nrp],
+    ),
+  ]);
+
+  return { profil, tims, partisipasi, pembayaran };
+}
