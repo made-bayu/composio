@@ -1,8 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { homeFor, roleLabel, type Role } from "@/lib/roles";
 
-export type Role = "mahasiswa" | "juri" | "panitia";
+export { homeFor, roleLabel };
+export type { Role };
 
 export type SessionUser = {
   akunId: number;
@@ -85,16 +87,4 @@ export async function requireRole(role: Role): Promise<SessionUser> {
   const session = await requireSession();
   if (session.role !== role) redirect(homeFor(session.role));
   return session;
-}
-
-export function homeFor(role: Role): string {
-  if (role === "mahasiswa") return "/peserta";
-  if (role === "juri") return "/juri";
-  return "/panitia";
-}
-
-export function roleLabel(role: Role): string {
-  if (role === "mahasiswa") return "Peserta";
-  if (role === "juri") return "Juri";
-  return "Panitia";
 }
