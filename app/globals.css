@@ -60,6 +60,20 @@
     border: 1px solid var(--color-pale-sage);
     border-radius: var(--radius-ui);
   }
+
+  /* Subtle square tiling for dark hero backgrounds. */
+  .bg-grid-tiles {
+    background-image:
+      linear-gradient(to right, rgba(116, 198, 157, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(116, 198, 157, 0.09) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+}
+
+@media (max-width: 639px) {
+  .bg-grid-tiles {
+    background-size: 64px 64px;
+  }
 }
 
 ::-webkit-scrollbar {

@@ -36,8 +36,9 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="bg-pine text-mist border-b border-forest">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="relative overflow-hidden bg-pine text-mist border-b border-forest">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-tiles" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-ui bg-forest border border-hunter text-xs text-pale-sage">
               <span className="w-2 h-2 rounded-full bg-mint" />
