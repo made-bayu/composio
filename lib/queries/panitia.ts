@@ -133,11 +133,11 @@ export async function getLaporan() {
   const [pemasukan, departemen, submisi] = await Promise.all([
     query<{ tahun: number; pemasukan_pendaftaran: string; pemasukan_sponsor: string; total_pemasukan: string }>(
       `select tahun, pemasukan_pendaftaran::text, pemasukan_sponsor::text, total_pemasukan::text
-         from v_rekap_pemasukan order by tahun desc`,
+         from v_pemasukan_edisi order by tahun desc`,
     ),
     query<{ nama_departemen: string; fakultas: string; jumlah_peserta: number; jumlah_tim: number }>(
       `select nama_departemen, fakultas, jumlah_peserta, jumlah_tim
-         from v_partisipasi_departemen order by jumlah_peserta desc`,
+         from v_peserta_per_departemen order by jumlah_peserta desc`,
     ),
     query<{ nama_bahasa: string; versi: string; verdict: string; jumlah: number }>(
       `select nama_bahasa, versi, verdict, jumlah

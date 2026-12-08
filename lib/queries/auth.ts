@@ -14,7 +14,7 @@ export async function findAkun(loginKey: string): Promise<AkunRow | null> {
   return queryOne<AkunRow>(
     `select a.akun_id, a.login_key, a.password_hash, a.mahasiswa_nrp, a.juri_id,
             a.is_active,
-            coalesce(m.nama_lengkap, j.nama_juri, 'Panitia') as display_name
+            coalesce(m.nama_lengkap, j.nama_juri, a.login_key) as display_name
        from akun a
        left join mahasiswa m on m.nrp = a.mahasiswa_nrp
        left join juri j on j.juri_id = a.juri_id

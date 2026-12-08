@@ -60,7 +60,12 @@ export async function withTransaction<T>(
 export function dbMessage(error: unknown): string {
   if (error && typeof error === "object" && "message" in error) {
     const message = String((error as { message: unknown }).message);
-    if (message.startsWith("duplicate key")) {
+    const code = (error as { code?: string }).code;
+
+    if (code === "23503") {
+      return "Data masih terhubung dengan data lain.";
+    }
+    if (code === "23505" || message.startsWith("duplicate key")) {
       return "Data yang sama sudah ada.";
     }
     return message;

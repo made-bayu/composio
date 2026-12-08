@@ -38,8 +38,8 @@ export async function daftarTimAction(
 
       for (const anggotaNrp of semua) {
         await client.query(
-          `insert into anggota_tim (tim_id, nrp, cabang_id) values ($1, $2, $3)`,
-          [timId, anggotaNrp, cabangId],
+          `insert into anggota_tim (tim_id, nrp) values ($1, $2)`,
+          [timId, anggotaNrp],
         );
       }
     });

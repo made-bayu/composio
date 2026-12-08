@@ -64,7 +64,7 @@ The base prototype (`composio_prototype.html`) stores mock data in a single `con
      ```
    - Expose REST endpoints per process:
      - `GET /api/cabang` (with live quota count `F-18`)
-     - `GET /api/leaderboard?cabang_id=1&tahap_id=1` (queries `v_peringkat_soal` / `v_peringkat_proyek`)
+     - `GET /api/leaderboard?cabang_id=1&tahap_id=1` (queries `v_peringkat_soal` / `v_peringkat_juri`)
      - `POST /api/tim` (wraps `INSERT INTO tim` + `INSERT INTO anggota_tim` in `BEGIN ... COMMIT` for `F-05`)
      - `POST /api/pembayaran` & `PATCH /api/pembayaran/:id` (`F-06`)
      - `POST /api/submisi` (`F-08`) & `POST /api/penilaian` (`F-09`)

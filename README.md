@@ -77,8 +77,9 @@ proxy.ts                 redirect berbasis cookie per peran
 Constraint dan trigger menegakkan aturan bisnis BR-01–BR-21 pada level basis
 data, bukan hanya di aplikasi. Lihat `docs/database.md`.
 
-View: `v_sisa_kuota`, `v_peringkat_soal`, `v_peringkat_proyek`,
-`v_rekap_pemasukan`, `v_partisipasi_departemen`, `v_statistik_submisi`.
+View: `v_sisa_kuota`, `v_peringkat_soal`, `v_peringkat_juri`,
+`v_tim_terdaftar`, `v_pemasukan_edisi`, `v_peserta_per_departemen`,
+`v_statistik_submisi`.
 
 ## Uji batasan
 

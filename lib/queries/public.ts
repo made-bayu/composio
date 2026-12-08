@@ -106,7 +106,7 @@ export async function getPeringkat(
     return query<PeringkatProyek>(
       `select partisipasi_id, tim_id, nama_tim, cabang_id, nama_tahap,
               status_babak, jumlah_juri, rata_skor::text, peringkat
-         from v_peringkat_proyek
+         from v_peringkat_juri
         where cabang_id = $1 and nama_tahap = (
           select nama_tahap from tahap where tahap_id = $2
         )

@@ -27,12 +27,12 @@ const pool = new Pool({
                   from v_sisa_kuota order by cabang_id`),
     q("departemen", `select nama_departemen, jumlah_peserta, jumlah_tim,
                             pg_typeof(jumlah_peserta)::text as t
-                       from v_partisipasi_departemen order by jumlah_peserta desc limit 3`),
+                       from v_peserta_per_departemen order by jumlah_peserta desc limit 3`),
     q("statistik", `select nama_bahasa, verdict, jumlah, pg_typeof(jumlah)::text as t
                       from v_statistik_submisi order by jumlah desc limit 3`),
     q("peringkat_proyek", `select nama_tim, nama_tahap, jumlah_juri, rata_skor::text, peringkat,
                                   pg_typeof(peringkat)::text as t
-                             from v_peringkat_proyek order by cabang_id, nama_tahap, peringkat limit 5`),
+                             from v_peringkat_juri order by cabang_id, nama_tahap, peringkat limit 5`),
   ]);
 
   for (const r of results) {
