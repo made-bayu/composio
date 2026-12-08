@@ -13,8 +13,15 @@ function inisial(nama: string): string {
   return (letters || "?").toUpperCase();
 }
 
-function navClass(active: boolean): string {
-  return `inline-flex h-9 items-center px-3 rounded-ui text-sm font-semibold transition-colors ${
+function navClass(active: boolean, dark: boolean): string {
+  const base =
+    "inline-flex h-9 items-center px-3 rounded-ui text-sm font-semibold transition-colors";
+  if (dark) {
+    return `${base} ${
+      active ? "bg-white/10 text-white" : "text-pale-sage/70 hover:bg-white/5 hover:text-white"
+    }`;
+  }
+  return `${base} ${
     active ? "bg-mist text-pine" : "text-hunter hover:bg-mist/50 hover:text-pine"
   }`;
 }
@@ -22,9 +29,14 @@ function navClass(active: boolean): string {
 export function SiteHeader({ session }: { session: SessionUser | null }) {
   const pathname = usePathname();
   const diDasbor = /^\/(peserta|juri|panitia)(\/|$)/.test(pathname);
+  const gelap = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-pale-sage">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur ${
+        gelap ? "border-hunter/50 bg-pine" : "border-pale-sage bg-white/95"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3 sm:gap-6">
         {/* Brand: always returns to Beranda */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
@@ -37,10 +49,18 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
             className="w-9 h-9 rounded-ui border border-hunter object-cover shrink-0"
           />
           <span>
-            <span className="block font-display font-bold text-lg leading-none text-pine tracking-tight">
+            <span
+              className={`block font-display font-bold text-lg leading-none tracking-tight ${
+                gelap ? "text-white" : "text-pine"
+              }`}
+            >
               Composio
             </span>
-            <span className="hidden sm:block text-xs text-hunter font-medium mt-0.5">
+            <span
+              className={`hidden sm:block text-xs font-medium mt-0.5 ${
+                gelap ? "text-pale-sage/50" : "text-hunter"
+              }`}
+            >
               Compete. Compose. Commit.
             </span>
           </span>
@@ -51,11 +71,11 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
           <nav aria-label="Navigasi utama" className="flex items-center gap-1">
             <Link
               href="/"
-              className={`${navClass(pathname === "/")} max-sm:hidden`}
+              className={`${navClass(pathname === "/", gelap)} max-sm:hidden`}
             >
               Beranda
             </Link>
-            <Link href="/katalog" className={navClass(pathname === "/katalog")}>
+            <Link href="/katalog" className={navClass(pathname === "/katalog", gelap)}>
               Cabang
             </Link>
           </nav>
@@ -73,7 +93,11 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
                   {inisial(session.displayName)}
                 </span>
                 <span className="hidden md:block text-right leading-tight max-w-[160px]">
-                  <span className="block text-sm font-semibold text-pine truncate">
+                  <span
+                    className={`block text-sm font-semibold truncate ${
+                      gelap ? "text-mist" : "text-pine"
+                    }`}
+                  >
                     {session.displayName}
                   </span>
                   <span className="block text-[11px] text-hunter">
@@ -92,10 +116,17 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
             ) : (
               <Link
                 href={homeFor(session.role)}
-                className="inline-flex h-9 items-center gap-1.5 px-4 rounded-ui bg-mist border border-pale-sage text-sm font-semibold text-pine hover:bg-pale-sage/50"
+                className={`inline-flex h-9 items-center gap-1.5 px-4 rounded-ui border text-sm font-semibold ${
+                  gelap
+                    ? "border-white/15 bg-white/10 text-mist hover:bg-white/15"
+                    : "border-pale-sage bg-mist text-pine hover:bg-pale-sage/50"
+                }`}
               >
                 Dasbor
-                <span aria-hidden className="hidden sm:inline text-hunter">
+                <span
+                  aria-hidden
+                  className={`hidden sm:inline ${gelap ? "text-pale-sage/50" : "text-hunter"}`}
+                >
                   →
                 </span>
               </Link>

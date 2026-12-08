@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { rupiah } from "@/lib/format";
+import { WindowFrame } from "@/components/window-frame";
 
 export type SlideCabang = {
   cabang_id: number;
@@ -34,7 +35,7 @@ function tanggalSingkat(iso: string): string {
 
 function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
   return (
-    <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none" aria-hidden>
+    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" aria-hidden>
       <path
         d={arah === "kiri" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"}
         stroke="currentColor"
@@ -66,51 +67,24 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
 
   if (count === 0) {
     return (
-      <div className="rounded-ui border border-hunter bg-forest p-5 text-sm text-pale-sage">
-        Belum ada cabang lomba yang dibuka.
-      </div>
+      <WindowFrame title="composio — cabang lomba">
+        <div className="p-8 text-sm text-pale-sage/70">
+          Belum ada cabang lomba yang dibuka.
+        </div>
+      </WindowFrame>
     );
   }
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Cabang lomba"
-      className="relative rounded-ui border border-hunter bg-forest overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
-      }}
-    >
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 pt-4 pb-12 bg-gradient-to-b from-pine via-pine/70 to-transparent pointer-events-none">
-        <span className="text-[11px] uppercase tracking-wide text-soft-mint">Cabang lomba</span>
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <span className="font-mono-data text-[11px] text-pale-sage/70">
-            {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-          </span>
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            aria-label="Cabang sebelumnya"
-            className="grid place-items-center w-7 h-7 rounded-[6px] border border-hunter/80 bg-pine/50 backdrop-blur-sm text-pale-sage hover:bg-pine hover:text-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint"
-          >
-            <Chevron arah="kiri" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            aria-label="Cabang berikutnya"
-            className="grid place-items-center w-7 h-7 rounded-[6px] border border-hunter/80 bg-pine/50 backdrop-blur-sm text-pale-sage hover:bg-pine hover:text-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint"
-          >
-            <Chevron arah="kanan" />
-          </button>
-        </div>
-      </div>
-
+    <WindowFrame title="composio — cabang lomba">
       <div
         className="overflow-hidden"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
+        }}
         onTouchStart={(e) => {
           startX.current = e.touches[0]?.clientX ?? null;
           setPaused(true);
@@ -140,72 +114,84 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                 aria-roledescription="slide"
                 aria-label={`${i + 1} dari ${count}: ${c.nama_cabang}`}
                 aria-hidden={i !== index}
-                className="relative w-full shrink-0 px-5 pt-16 pb-14 flex flex-col"
+                className="flex w-full shrink-0 flex-col md:flex-row"
               >
-                {c.gambar ? (
-                  <>
-                    <Image
-                      src={c.gambar}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1280px) 600px, (min-width: 1024px) 470px, 100vw"
-                      priority={i === 0}
-                      className="object-cover object-right brightness-[1.25] saturate-110"
-                    />
-                    <div className="absolute inset-0 bg-[linear-gradient(90deg,#081c15_0%,rgba(8,28,21,0.97)_34%,rgba(8,28,21,0.72)_58%,rgba(8,28,21,0.28)_82%,rgba(8,28,21,0)_100%)]" />
-                  </>
-                ) : null}
-
-                <div className="relative z-10 flex flex-col flex-1 max-w-[78%] sm:max-w-[72%]">
+                <div className="flex w-full flex-col p-6 sm:p-8 md:w-[44%] md:min-h-[360px] xl:min-h-[420px]">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-[4px] border border-hunter bg-pine/60 text-[11px] font-semibold text-pale-sage">
+                    <span
+                      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${
+                        c.tag === "Soal"
+                          ? "border-mint/30 bg-mint/10 text-mint"
+                          : "border-pale-sage/25 bg-pale-sage/10 text-pale-sage"
+                      }`}
+                    >
                       {c.tag}
                     </span>
-                    <span className="font-mono-data text-[11px] uppercase tracking-wide text-soft-mint">
+                    <span className="font-mono-data text-[11px] uppercase tracking-wide text-soft-mint/70">
                       {c.terdaftar} tim terdaftar
                     </span>
                   </div>
 
-                  <h3 className="font-display text-2xl font-bold text-white mt-2 leading-tight">
+                  <h3 className="mt-5 font-display text-3xl font-bold leading-[1.05] text-white sm:text-4xl">
                     {c.nama_cabang}
                   </h3>
-                  <p className="text-sm text-pale-sage mt-2 leading-relaxed [text-shadow:0_1px_3px_rgba(8,28,21,0.85)]">
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-pale-sage/80">
                     {c.teks}
                   </p>
 
-                  <div className="mt-4">
-                    <div className="flex items-center gap-2 text-xs text-soft-mint">
+                  <div className="mt-6">
+                    <div className="flex items-center gap-2 text-xs text-soft-mint/80">
                       <span>Kuota tim</span>
                       <span className="font-mono-data text-pale-sage">
                         {c.terdaftar} / {c.kuota_tim}
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-forest overflow-hidden">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full bg-mint transition-[width] duration-500 motion-reduce:transition-none"
+                        className="h-full rounded-full bg-mint transition-[width] duration-500 motion-reduce:transition-none"
                         style={{ width: `${persen}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="mt-auto pt-4 flex items-end justify-between gap-3">
-                    <div className="text-xs text-pale-sage/90 space-y-0.5">
-                      <p className="font-mono-data">{rupiah(c.biaya_daftar)} / tim</p>
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-8">
+                    <div className="space-y-0.5 text-xs text-pale-sage/60">
+                      <p className="font-mono-data text-pale-sage/90">
+                        {rupiah(c.biaya_daftar)} / tim
+                      </p>
                       <p>
-                        {c.min_anggota}–{c.maks_anggota} anggota
-                        <span className="hidden sm:inline">
-                          {" "}· tutup {tanggalSingkat(c.batas_daftar)}
-                        </span>
+                        {c.min_anggota}–{c.maks_anggota} anggota · tutup{" "}
+                        {tanggalSingkat(c.batas_daftar)}
                       </p>
                     </div>
                     <Link
                       href="/katalog"
                       tabIndex={i === index ? 0 : -1}
-                      className="shrink-0 inline-flex h-7 items-center rounded-[6px] border border-hunter/70 bg-pine/60 px-2.5 backdrop-blur-sm text-[11px] font-semibold text-mint hover:bg-pine hover:text-pale-sage"
+                      className="inline-flex h-8 shrink-0 items-center rounded-[6px] border border-mint/30 bg-mint/10 px-3 text-[11px] font-semibold text-mint hover:bg-mint/20"
                     >
                       Lihat cabang →
                     </Link>
                   </div>
+                </div>
+
+                <div className="relative min-h-[240px] w-full overflow-hidden border-t border-hunter/50 md:min-h-[360px] md:w-[56%] md:border-l md:border-t-0 xl:min-h-[420px]">
+                  {c.gambar ? (
+                    <>
+                      <Image
+                        src={c.gambar}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1280px) 690px, (min-width: 768px) 56vw, 100vw"
+                        priority={i === 0}
+                        className="object-cover object-right brightness-105"
+                      />
+                      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,35,27,0.85)_0%,rgba(11,35,27,0.25)_14%,rgba(11,35,27,0)_38%)]" />
+                    </>
+                  ) : (
+                    <div className="grid h-full place-items-center text-xs text-pale-sage/40">
+                      ilustrasi menyusul
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -213,8 +199,8 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
         </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-1.5 px-5 pb-4 pt-10 bg-gradient-to-t from-pine via-pine/70 to-transparent pointer-events-none">
-        <div className="flex items-center gap-1.5 pointer-events-auto">
+      <div className="flex items-center gap-2 border-t border-hunter/50 bg-chrome/60 px-3 py-2">
+        <div className="flex items-center gap-1.5">
           {items.map((c, i) => (
             <button
               key={c.cabang_id}
@@ -223,15 +209,32 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
               aria-label={`Tampilkan ${c.nama_cabang}`}
               aria-current={i === index}
               className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${
-                i === index ? "w-5 bg-mint" : "w-1.5 bg-pale-sage/40 hover:bg-soft-mint"
+                i === index ? "w-5 bg-mint" : "w-1.5 bg-white/20 hover:bg-white/40"
               }`}
             />
           ))}
         </div>
-        <span className="ml-2 text-[11px] text-pale-sage/70">
-          {count} cabang · berganti otomatis
+        <span className="ml-2 text-[11px] text-pale-sage/45">{count} cabang</span>
+        <span className="ml-auto font-mono-data text-[11px] text-pale-sage/45">
+          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          aria-label="Cabang sebelumnya"
+          className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
+        >
+          <Chevron arah="kiri" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(index + 1)}
+          aria-label="Cabang berikutnya"
+          className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
+        >
+          <Chevron arah="kanan" />
+        </button>
       </div>
-    </section>
+    </WindowFrame>
   );
 }

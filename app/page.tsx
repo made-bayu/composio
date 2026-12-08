@@ -1,8 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getBerandaData } from "@/lib/queries/public";
 import { rupiah, isProjectCategory } from "@/lib/format";
-import { Badge, Card, Empty, SectionTitle, Stat } from "@/components/ui";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { WindowFrame } from "@/components/window-frame";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,32 @@ const ILUSTRASI_CABANG: Record<string, string> = {
   data_science: "/cabang/data-science.webp",
 };
 
+function Tag({ children, tone }: { children: ReactNode; tone: "soal" | "proyek" }) {
+  const cls =
+    tone === "soal"
+      ? "border-mint/30 bg-mint/10 text-mint"
+      : "border-pale-sage/25 bg-pale-sage/10 text-pale-sage";
+  return (
+    <span
+      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${cls}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function StatTile({ label, value, hint }: { label: string; value: ReactNode; hint: string }) {
+  return (
+    <div className="rounded-md border border-hunter/40 bg-white/[0.02] p-4">
+      <div className="text-xs text-pale-sage/50">{label}</div>
+      <div className="mt-1 font-mono-data text-2xl font-bold text-white">
+        {value}
+      </div>
+      <div className="mt-1 text-xs text-pale-sage/40">{hint}</div>
+    </div>
+  );
+}
+
 export default async function HomePage() {
   const { edisi, cabang, sponsor } = await getBerandaData();
 
@@ -43,171 +70,204 @@ export default async function HomePage() {
   const totalTerdaftar = cabang.reduce((s, c) => s + c.terdaftar, 0);
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-pine text-mist border-b border-forest">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-tiles" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-ui bg-forest border border-hunter text-xs text-pale-sage">
-              <span className="w-2 h-2 rounded-full bg-mint" />
-              Kompetisi pemrograman · {cabang.length} cabang lomba
-            </span>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white leading-tight tracking-tight">
-              {edisi?.tema ?? "Composio"}
-            </h1>
-            <p className="text-pale-sage text-sm sm:text-base max-w-xl leading-relaxed">
-              Competitive Programming, Capture The Flag, Hackathon, dan Data Science
-              dalam satu sistem—dari pendaftaran tim dan verifikasi pembayaran
-              hingga submisi, penilaian juri, dan peringkat.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/login"
-                className="px-5 py-2.5 rounded-ui bg-emerald-action hover:bg-mint text-white font-semibold text-sm"
-              >
-                Masuk / Daftar Tim
-              </Link>
-              <Link
-                href="/katalog"
-                className="px-5 py-2.5 rounded-ui bg-forest hover:bg-hunter text-mist border border-hunter font-semibold text-sm"
-              >
-                Lihat Cabang
-              </Link>
-            </div>
-          </div>
+    <div className="relative bg-pine text-mist">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-tiles opacity-60" />
 
-          <div className="lg:col-span-6">
-            <HeroCarousel
-              items={cabang.map((c) => ({
-                cabang_id: c.cabang_id,
-                nama_cabang: c.nama_cabang,
-                kategori: c.kategori,
-                tag: JENIS_KOMPETISI[c.kategori]?.tag ?? "Soal",
-                teks: JENIS_KOMPETISI[c.kategori]?.teks ?? "Cabang lomba pada edisi ini.",
-                biaya_daftar: c.biaya_daftar,
-                min_anggota: c.min_anggota,
-                maks_anggota: c.maks_anggota,
-                kuota_tim: c.kuota_tim,
-                terdaftar: c.terdaftar,
-                batas_daftar: c.batas_daftar,
-                gambar: ILUSTRASI_CABANG[c.kategori] ?? "",
-              }))}
-            />
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
+        <div className="max-w-3xl space-y-5">
+          <span className="inline-flex items-center gap-2 rounded-ui border border-hunter/60 bg-white/[0.04] px-3 py-1 text-xs text-pale-sage/80">
+            <span className="h-2 w-2 rounded-full bg-mint" />
+            Kompetisi pemrograman · {cabang.length} cabang lomba
+          </span>
+          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            {edisi?.tema ?? "Composio"}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-pale-sage/70 sm:text-base">
+            Competitive Programming, Capture The Flag, Hackathon, dan Data Science
+            dalam satu sistem—dari pendaftaran tim dan verifikasi pembayaran
+            hingga submisi, penilaian juri, dan peringkat.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link
+              href="/login"
+              className="rounded-ui bg-emerald-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint"
+            >
+              Masuk / Daftar Tim
+            </Link>
+            <Link
+              href="/katalog"
+              className="rounded-ui border border-hunter/60 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-mist hover:bg-white/[0.08]"
+            >
+              Lihat Cabang
+            </Link>
           </div>
         </div>
-      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-        {cabang.length > 0 ? (
-          <section>
-            <SectionTitle
-              title="Jenis Kompetisi"
-              subtitle="Dua format berbasis soal dan dua berbasis proyek, dengan mekanisme penilaian yang berbeda."
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {cabang.map((c) => {
-                const info = JENIS_KOMPETISI[c.kategori];
-                return (
-                  <div
-                    key={c.cabang_id}
-                    className="bg-mist border border-pale-sage rounded-ui p-4 space-y-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display font-bold text-pine text-sm leading-tight">
-                        {c.nama_cabang}
-                      </h3>
-                      <Badge tone={info?.tag === "Proyek" ? "info" : "success"}>
-                        {info?.tag ?? "Lomba"}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-hunter leading-relaxed">
-                      {info?.teks ?? "Cabang lomba pada edisi ini."}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
-
-        <section>
-          <SectionTitle
-            title="Cabang Lomba"
-            subtitle="Biaya, syarat anggota, dan sisa kuota setiap cabang."
-            action={
-              <Link href="/katalog" className="text-sm font-semibold text-emerald-action">
-                Detail →
-              </Link>
-            }
+        <div className="mt-10 sm:mt-12">
+          <HeroCarousel
+            items={cabang.map((c) => ({
+              cabang_id: c.cabang_id,
+              nama_cabang: c.nama_cabang,
+              kategori: c.kategori,
+              tag: JENIS_KOMPETISI[c.kategori]?.tag ?? "Soal",
+              teks: JENIS_KOMPETISI[c.kategori]?.teks ?? "Cabang lomba pada edisi ini.",
+              biaya_daftar: c.biaya_daftar,
+              min_anggota: c.min_anggota,
+              maks_anggota: c.maks_anggota,
+              kuota_tim: c.kuota_tim,
+              terdaftar: c.terdaftar,
+              batas_daftar: c.batas_daftar,
+              gambar: ILUSTRASI_CABANG[c.kategori] ?? "",
+            }))}
           />
-          {cabang.length === 0 ? (
-            <Empty>Belum ada cabang lomba yang dibuka.</Empty>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {cabang.map((c) => (
-                <Card key={c.cabang_id} className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-display font-bold text-pine leading-tight">
-                      {c.nama_cabang}
-                    </h3>
-                    <Badge tone={isProjectCategory(c.kategori) ? "info" : "success"}>
-                      {isProjectCategory(c.kategori) ? "Proyek" : "Soal"}
-                    </Badge>
-                  </div>
-                  <dl className="text-xs text-hunter space-y-1">
-                    <div className="flex justify-between">
-                      <dt>Biaya</dt>
-                      <dd className="font-mono-data text-pine">
-                        {rupiah(c.biaya_daftar)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt>Anggota</dt>
-                      <dd className="font-mono-data text-pine">
-                        {c.min_anggota}–{c.maks_anggota}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt>Sisa kuota</dt>
-                      <dd className="font-mono-data text-pine">
-                        {c.sisa_kuota} / {c.kuota_tim}
-                      </dd>
-                    </div>
-                  </dl>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
+        </div>
 
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Stat label="Total tim" value={totalTerdaftar} hint="Semua cabang" />
-          <Stat
-            label="Sisa kuota"
-            value={Math.max(0, totalKuota - totalTerdaftar)}
-            hint="Semua cabang"
-          />
-          <Stat label="Prize pool" value={rupiah(TOTAL_HADIAH)} hint="Total hadiah edisi ini" />
-        </section>
+        <div className="mt-8 space-y-8">
+          {cabang.length > 0 ? (
+            <WindowFrame title="jenis-kompetisi">
+              <div className="p-5 sm:p-6">
+                <div className="mb-5">
+                  <h2 className="font-display text-xl font-bold text-white">Jenis Kompetisi</h2>
+                  <p className="mt-1 text-sm text-pale-sage/60">
+                    Dua format berbasis soal dan dua berbasis proyek, dengan mekanisme
+                    penilaian yang berbeda.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {cabang.map((c) => {
+                    const info = JENIS_KOMPETISI[c.kategori];
+                    return (
+                      <div
+                        key={c.cabang_id}
+                        className="rounded-md border border-hunter/40 bg-white/[0.02] p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-display text-sm font-bold leading-tight text-mist">
+                            {c.nama_cabang}
+                          </h3>
+                          <Tag tone={info?.tag === "Proyek" ? "proyek" : "soal"}>
+                            {info?.tag ?? "Lomba"}
+                          </Tag>
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-pale-sage/60">
+                          {info?.teks ?? "Cabang lomba pada edisi ini."}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </WindowFrame>
+          ) : null}
 
-        <section>
-          <SectionTitle title="Sponsor" subtitle="Pendukung edisi aktif." />
-          {sponsor.length === 0 ? (
-            <Empty>Belum ada sponsor.</Empty>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {sponsor.map((s) => (
-                <span
-                  key={s.sponsor_id}
-                  className="px-3 py-2 bg-white border border-pale-sage rounded-ui text-sm"
+          <WindowFrame title="cabang-lomba">
+            <div className="p-5 sm:p-6">
+              <div className="mb-5 flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-white">Cabang Lomba</h2>
+                  <p className="mt-1 text-sm text-pale-sage/60">
+                    Biaya, syarat anggota, dan sisa kuota setiap cabang.
+                  </p>
+                </div>
+                <Link
+                  href="/katalog"
+                  className="shrink-0 text-sm font-semibold text-mint hover:text-pale-sage"
                 >
-                  <span className="font-semibold text-pine">{s.nama_perusahaan}</span>
-                  <span className="text-hunter text-xs ml-2 uppercase">{s.paket}</span>
-                </span>
-              ))}
+                  Detail →
+                </Link>
+              </div>
+
+              {cabang.length === 0 ? (
+                <div className="rounded-md border border-dashed border-hunter/50 p-8 text-center text-sm text-pale-sage/50">
+                  Belum ada cabang lomba yang dibuka.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {cabang.map((c) => (
+                    <div
+                      key={c.cabang_id}
+                      className="rounded-md border border-hunter/40 bg-white/[0.02] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-display font-bold leading-tight text-mist">
+                          {c.nama_cabang}
+                        </h3>
+                        <Tag tone={isProjectCategory(c.kategori) ? "proyek" : "soal"}>
+                          {isProjectCategory(c.kategori) ? "Proyek" : "Soal"}
+                        </Tag>
+                      </div>
+                      <dl className="mt-3 space-y-1 text-xs text-pale-sage/50">
+                        <div className="flex justify-between">
+                          <dt>Biaya</dt>
+                          <dd className="font-mono-data text-pale-sage/90">
+                            {rupiah(c.biaya_daftar)}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt>Anggota</dt>
+                          <dd className="font-mono-data text-pale-sage/90">
+                            {c.min_anggota}–{c.maks_anggota}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt>Sisa kuota</dt>
+                          <dd className="font-mono-data text-pale-sage/90">
+                            {c.sisa_kuota} / {c.kuota_tim}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </section>
+          </WindowFrame>
+
+          <WindowFrame title="ringkasan">
+            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:p-6">
+              <StatTile label="Total tim" value={totalTerdaftar} hint="Semua cabang" />
+              <StatTile
+                label="Sisa kuota"
+                value={Math.max(0, totalKuota - totalTerdaftar)}
+                hint="Semua cabang"
+              />
+              <StatTile
+                label="Prize pool"
+                value={rupiah(TOTAL_HADIAH)}
+                hint="Total hadiah edisi ini"
+              />
+            </div>
+          </WindowFrame>
+
+          <WindowFrame title="sponsor">
+            <div className="p-5 sm:p-6">
+              <div className="mb-4">
+                <h2 className="font-display text-xl font-bold text-white">Sponsor</h2>
+                <p className="mt-1 text-sm text-pale-sage/60">Pendukung edisi aktif.</p>
+              </div>
+
+              {sponsor.length === 0 ? (
+                <div className="rounded-md border border-dashed border-hunter/50 p-8 text-center text-sm text-pale-sage/50">
+                  Belum ada sponsor.
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {sponsor.map((s) => (
+                    <span
+                      key={s.sponsor_id}
+                      className="rounded-md border border-hunter/50 bg-white/[0.03] px-3 py-2 text-sm"
+                    >
+                      <span className="font-semibold text-mist">{s.nama_perusahaan}</span>
+                      <span className="ml-2 text-[11px] uppercase text-soft-mint/60">
+                        {s.paket}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </WindowFrame>
+        </div>
       </div>
     </div>
   );

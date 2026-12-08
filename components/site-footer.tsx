@@ -1,9 +1,9 @@
 export function SiteFooter() {
   return (
-    <footer className="bg-white border-t border-pale-sage">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs text-hunter">
+    <footer className="border-t border-hunter/50 bg-pine">
+      <div className="mx-auto max-w-7xl px-4 py-6 text-xs text-pale-sage/50 sm:px-6">
         <span>
-          <span className="font-semibold text-pine">Composio 2026</span> — platform
+          <span className="font-semibold text-pale-sage/90">Composio 2026</span> — platform
           kompetisi pemrograman.
         </span>
       </div>
