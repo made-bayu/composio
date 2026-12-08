@@ -174,7 +174,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                   </div>
                 </div>
 
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-t border-hunter/50 md:aspect-auto md:min-h-[360px] md:w-[56%] md:border-l md:border-t-0 xl:min-h-[420px]">
+                <div className="relative min-h-[260px] w-full overflow-hidden border-t border-hunter/50 max-md:flex-1 md:min-h-[360px] md:w-[56%] md:border-l md:border-t-0 xl:min-h-[420px]">
                   {c.gambar ? (
                     <>
                       <Image
