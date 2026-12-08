@@ -185,7 +185,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                         priority={i === 0}
                         className="object-cover object-right brightness-105"
                       />
-                      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,35,27,0.85)_0%,rgba(11,35,27,0.25)_14%,rgba(11,35,27,0)_38%)]" />
+                      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,35,27,0.55)_0%,rgba(11,35,27,0.12)_9%,rgba(11,35,27,0)_24%)]" />
                     </>
                   ) : (
                     <div className="grid h-full place-items-center text-xs text-pale-sage/40">

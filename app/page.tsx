@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getBerandaData } from "@/lib/queries/public";
-import { rupiah, isProjectCategory } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { WindowFrame } from "@/components/window-frame";
 
@@ -31,23 +31,106 @@ const JENIS_KOMPETISI: Record<string, { tag: "Soal" | "Proyek"; teks: string }> 
 };
 
 const ILUSTRASI_CABANG: Record<string, string> = {
-  competitive_programming: "/cabang/competitive-programming.webp",
-  ctf: "/cabang/capture-the-flag.webp",
-  hackathon: "/cabang/hackathon.webp",
-  data_science: "/cabang/data-science.webp",
+  competitive_programming: "/cabang/competitive-programming-3.webp",
+  ctf: "/cabang/capture-the-flag-3.webp",
+  hackathon: "/cabang/hackathon-3.webp",
+  data_science: "/cabang/data-science-3.webp",
 };
 
-function Tag({ children, tone }: { children: ReactNode; tone: "soal" | "proyek" }) {
-  const cls =
-    tone === "soal"
-      ? "border-mint/30 bg-mint/10 text-mint"
-      : "border-pale-sage/25 bg-pale-sage/10 text-pale-sage";
+type IkonLangkah = "akun" | "tim" | "daftar" | "verifikasi";
+
+const LANGKAH: { judul: string; teks: string; ikon: IkonLangkah }[] = [
+  {
+    judul: "Masuk dengan NIM",
+    teks: "Akun peserta dibuat panitia. Masuk memakai NIM untuk membuka dasbor.",
+    ikon: "akun",
+  },
+  {
+    judul: "Bentuk tim",
+    teks: "Kumpulkan anggota sesuai rentang cabang (1–4 orang), lalu isi data tiap anggota.",
+    ikon: "tim",
+  },
+  {
+    judul: "Daftar & unggah bukti",
+    teks: "Pilih cabang, lalu unggah bukti pembayaran biaya pendaftaran.",
+    ikon: "daftar",
+  },
+  {
+    judul: "Verifikasi & bertanding",
+    teks: "Panitia memverifikasi pembayaran; jadwal babak dan submisi tampil di dasbor.",
+    ikon: "verifikasi",
+  },
+];
+
+const FAQ: { tanya: string; jawab: string }[] = [
+  {
+    tanya: "Apakah saya bisa membuat akun sendiri?",
+    jawab:
+      "Tidak. Akun peserta, juri, dan panitia dibuat oleh panitia. Peserta masuk menggunakan NIM yang sudah terdaftar.",
+  },
+  {
+    tanya: "Berapa jumlah anggota satu tim?",
+    jawab:
+      "Tergantung cabang: 1–3 untuk Competitive Programming, 2–3 untuk Capture The Flag dan Data Science, serta 2–4 untuk Hackathon.",
+  },
+  {
+    tanya: "Bagaimana pembayaran diverifikasi?",
+    jawab:
+      "Unggah bukti transfer lewat dasbor tim. Panitia memeriksa bukti tersebut, lalu menandai pembayaran sebagai terverifikasi.",
+  },
+  {
+    tanya: "Bolehkah satu akun mengikuti dua cabang?",
+    jawab:
+      "Boleh. Satu akun dapat tergabung di beberapa tim selama kuota cabang masih tersedia dan jadwal babaknya tidak bentrok.",
+  },
+];
+
+function StepIcon({ kind }: { kind: IkonLangkah }) {
+  const paths: Record<IkonLangkah, ReactNode> = {
+    akun: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <circle cx="9" cy="11" r="2.2" />
+        <path d="M5.8 16.4c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4" />
+        <path d="M15 10h4M15 13.5h4" />
+      </>
+    ),
+    tim: (
+      <>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" />
+        <path d="M16 5.5a2.6 2.6 0 0 1 0 5M18 14.6c1.6.6 2.6 2 3 4.4" />
+      </>
+    ),
+    daftar: (
+      <>
+        <path d="M12 16V5" />
+        <path d="m8 9 4-4 4 4" />
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      </>
+    ),
+    verifikasi: (
+      <>
+        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" />
+        <path d="m9 11.5 2 2 4-4" />
+      </>
+    ),
+  };
+
   return (
-    <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${cls}`}
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
     >
-      {children}
-    </span>
+      {paths[kind]}
+    </svg>
   );
 }
 
@@ -123,103 +206,74 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-8 space-y-8">
-          {cabang.length > 0 ? (
-            <WindowFrame title="jenis-kompetisi">
-              <div className="p-5 sm:p-6">
-                <div className="mb-5">
-                  <h2 className="font-display text-xl font-bold text-white">Jenis Kompetisi</h2>
-                  <p className="mt-1 text-sm text-pale-sage/60">
-                    Dua format berbasis soal dan dua berbasis proyek, dengan mekanisme
-                    penilaian yang berbeda.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {cabang.map((c) => {
-                    const info = JENIS_KOMPETISI[c.kategori];
-                    return (
-                      <div
-                        key={c.cabang_id}
-                        className="rounded-md border border-hunter/40 bg-white/[0.02] p-4"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold leading-tight text-mist">
-                            {c.nama_cabang}
-                          </h3>
-                          <Tag tone={info?.tag === "Proyek" ? "proyek" : "soal"}>
-                            {info?.tag ?? "Lomba"}
-                          </Tag>
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-pale-sage/60">
-                          {info?.teks ?? "Cabang lomba pada edisi ini."}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </WindowFrame>
-          ) : null}
-
-          <WindowFrame title="cabang-lomba">
+          <WindowFrame title="cara-mengikuti">
             <div className="p-5 sm:p-6">
               <div className="mb-5 flex items-end justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-white">Cabang Lomba</h2>
+                  <h2 className="font-display text-xl font-bold text-white">Cara Mengikuti</h2>
                   <p className="mt-1 text-sm text-pale-sage/60">
-                    Biaya, syarat anggota, dan sisa kuota setiap cabang.
+                    Empat langkah dari masuk sampai babak pertama dimulai.
                   </p>
                 </div>
                 <Link
-                  href="/katalog"
+                  href="/login"
                   className="shrink-0 text-sm font-semibold text-mint hover:text-pale-sage"
                 >
-                  Detail →
+                  Mulai →
                 </Link>
               </div>
 
-              {cabang.length === 0 ? (
-                <div className="rounded-md border border-dashed border-hunter/50 p-8 text-center text-sm text-pale-sage/50">
-                  Belum ada cabang lomba yang dibuka.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {cabang.map((c) => (
-                    <div
-                      key={c.cabang_id}
-                      className="rounded-md border border-hunter/40 bg-white/[0.02] p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display font-bold leading-tight text-mist">
-                          {c.nama_cabang}
-                        </h3>
-                        <Tag tone={isProjectCategory(c.kategori) ? "proyek" : "soal"}>
-                          {isProjectCategory(c.kategori) ? "Proyek" : "Soal"}
-                        </Tag>
-                      </div>
-                      <dl className="mt-3 space-y-1 text-xs text-pale-sage/50">
-                        <div className="flex justify-between">
-                          <dt>Biaya</dt>
-                          <dd className="font-mono-data text-pale-sage/90">
-                            {rupiah(c.biaya_daftar)}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between">
-                          <dt>Anggota</dt>
-                          <dd className="font-mono-data text-pale-sage/90">
-                            {c.min_anggota}–{c.maks_anggota}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between">
-                          <dt>Sisa kuota</dt>
-                          <dd className="font-mono-data text-pale-sage/90">
-                            {c.sisa_kuota} / {c.kuota_tim}
-                          </dd>
-                        </div>
-                      </dl>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {LANGKAH.map((l, i) => (
+                  <div
+                    key={l.judul}
+                    className="rounded-md border border-hunter/40 bg-white/[0.02] p-4"
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="font-mono-data text-[11px] text-soft-mint/60">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-mint/70">
+                        <StepIcon kind={l.ikon} />
+                      </span>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <h3 className="mt-3 text-sm font-semibold text-mist">{l.judul}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-pale-sage/60">
+                      {l.teks}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </WindowFrame>
+
+          <WindowFrame title="faq">
+            <div className="p-5 sm:p-6">
+              <div className="mb-4">
+                <h2 className="font-display text-xl font-bold text-white">FAQ</h2>
+                <p className="mt-1 text-sm text-pale-sage/60">
+                  Pertanyaan yang paling sering muncul soal akun, tim, dan pembayaran.
+                </p>
+              </div>
+
+              <div className="divide-y divide-hunter/40 border-y border-hunter/40">
+                {FAQ.map((f) => (
+                  <details key={f.tanya} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-sm font-semibold text-mist [&::-webkit-details-marker]:hidden">
+                      {f.tanya}
+                      <span
+                        aria-hidden
+                        className="grid h-5 w-5 shrink-0 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 transition-transform group-open:rotate-45"
+                      >
+                        +
+                      </span>
+                    </summary>
+                    <p className="pb-4 pr-8 text-sm leading-relaxed text-pale-sage/60">
+                      {f.jawab}
+                    </p>
+                  </details>
+                ))}
+              </div>
             </div>
           </WindowFrame>
 
