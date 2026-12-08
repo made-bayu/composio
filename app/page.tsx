@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBerandaData } from "@/lib/queries/public";
 import { rupiah, isProjectCategory } from "@/lib/format";
 import { Badge, Card, Empty, SectionTitle, Stat } from "@/components/ui";
+import { HeroCarousel } from "@/components/hero-carousel";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,13 @@ const JENIS_KOMPETISI: Record<string, { tag: "Soal" | "Proyek"; teks: string }> 
   },
 };
 
+const ILUSTRASI_CABANG: Record<string, string> = {
+  competitive_programming: "/cabang/competitive-programming.webp",
+  ctf: "/cabang/capture-the-flag.webp",
+  hackathon: "/cabang/hackathon.webp",
+  data_science: "/cabang/data-science.webp",
+};
+
 export default async function HomePage() {
   const { edisi, cabang, sponsor } = await getBerandaData();
 
@@ -39,7 +47,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-pine text-mist border-b border-forest">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-tiles" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-6 space-y-5">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-ui bg-forest border border-hunter text-xs text-pale-sage">
               <span className="w-2 h-2 rounded-full bg-mint" />
               Kompetisi pemrograman · {cabang.length} cabang lomba
@@ -68,35 +76,23 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div className="bg-forest/80 border border-hunter rounded-ui p-4">
-              <div className="text-xs text-soft-mint">Cabang lomba</div>
-              <div className="font-display text-3xl font-bold text-white font-mono-data">
-                {cabang.length}
-              </div>
-            </div>
-            <div className="bg-forest/80 border border-hunter rounded-ui p-4">
-              <div className="text-xs text-soft-mint">Tim terdaftar</div>
-              <div className="font-display text-3xl font-bold text-white font-mono-data">
-                {totalTerdaftar}
-              </div>
-            </div>
-            <div className="bg-forest/80 border border-hunter rounded-ui p-4 col-span-2">
-              <div className="flex items-center justify-between text-xs text-soft-mint">
-                <span>Keterisian kuota</span>
-                <span className="font-mono-data">
-                  {totalTerdaftar} / {totalKuota}
-                </span>
-              </div>
-              <div className="mt-2 h-2 rounded-full bg-pine overflow-hidden">
-                <div
-                  className="h-full bg-mint"
-                  style={{
-                    width: `${Math.min(100, Math.round((totalTerdaftar / Math.max(1, totalKuota)) * 100))}%`,
-                  }}
-                />
-              </div>
-            </div>
+          <div className="lg:col-span-6">
+            <HeroCarousel
+              items={cabang.map((c) => ({
+                cabang_id: c.cabang_id,
+                nama_cabang: c.nama_cabang,
+                kategori: c.kategori,
+                tag: JENIS_KOMPETISI[c.kategori]?.tag ?? "Soal",
+                teks: JENIS_KOMPETISI[c.kategori]?.teks ?? "Cabang lomba pada edisi ini.",
+                biaya_daftar: c.biaya_daftar,
+                min_anggota: c.min_anggota,
+                maks_anggota: c.maks_anggota,
+                kuota_tim: c.kuota_tim,
+                terdaftar: c.terdaftar,
+                batas_daftar: c.batas_daftar,
+                gambar: ILUSTRASI_CABANG[c.kategori] ?? "",
+              }))}
+            />
           </div>
         </div>
       </section>

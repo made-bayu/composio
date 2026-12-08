@@ -22,5 +22,8 @@ tsconfig.tsbuildinfo
 .secrets/
 scripts/smoke-*.cjs
 
+# Source art for the home carousel; optimized WebP ships in public/cabang
+carousel_images/
+
 .vercel
 .env*
