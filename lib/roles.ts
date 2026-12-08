@@ -14,8 +14,3 @@ export function roleLabel(role: Role): string {
   if (role === "juri") return "Juri";
   return "Panitia";
 }
-
-/** Label shown in the dashboard header, e.g. "Panel Juri". */
-export function panelLabel(role: Role): string {
-  return role === "mahasiswa" ? "Portal Peserta" : `Panel ${roleLabel(role)}`;
-}
