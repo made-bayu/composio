@@ -183,7 +183,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                         fill
                         sizes="(min-width: 1280px) 690px, (min-width: 768px) 56vw, 100vw"
                         priority={i === 0}
-                        className="object-cover object-right brightness-105"
+                        className="object-cover object-center brightness-105 md:object-right"
                       />
                       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,35,27,0.55)_0%,rgba(11,35,27,0.12)_9%,rgba(11,35,27,0)_24%)]" />
                     </>
