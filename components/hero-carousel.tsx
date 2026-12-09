@@ -116,7 +116,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                 aria-hidden={i !== index}
                 className="flex w-full shrink-0 flex-col md:flex-row"
               >
-                <div className="flex w-full flex-col p-6 sm:p-8 md:w-[44%] md:min-h-[360px] xl:min-h-[420px]">
+                <div className="flex w-full flex-col p-6 sm:p-8 max-md:min-h-0 max-md:flex-1 md:w-[44%] md:min-h-[360px] xl:min-h-[420px]">
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${
@@ -174,7 +174,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                   </div>
                 </div>
 
-                <div className="relative min-h-[260px] w-full overflow-hidden border-t border-hunter/50 max-md:flex-1 md:min-h-[360px] md:w-[56%] md:border-l md:border-t-0 xl:min-h-[420px]">
+                <div className="relative w-full overflow-hidden border-t border-hunter/50 max-md:h-[260px] max-md:shrink-0 md:min-h-[360px] md:w-[56%] md:border-l md:border-t-0 xl:min-h-[420px]">
                   {c.gambar ? (
                     <>
                       <Image
