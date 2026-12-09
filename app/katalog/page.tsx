@@ -24,7 +24,7 @@ export default async function KatalogPage() {
       <WindowFrame title="katalog-cabang" bodyClassName="p-5 sm:p-6 space-y-5">
         <SectionTitle
           title="Katalog Cabang Lomba"
-          subtitle="Pilih cabang, lihat syarat, kuota, bahasa, dan babak."
+          subtitle="Cari tahu syarat, kuota, bahasa, dan babak di setiap cabang lomba."
         />
 
         {detail.length === 0 ? (
@@ -101,9 +101,9 @@ export default async function KatalogPage() {
                 </div>
 
                 <div className="pt-1">
-                  <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-2 rounded-full bg-mint/10 overflow-hidden">
                     <div
-                      className="h-full bg-emerald-action"
+                      className="h-full bg-mint"
                       style={{
                         width: `${Math.min(100, Math.round((c.terdaftar / Math.max(1, c.kuota_tim)) * 100))}%`,
                       }}

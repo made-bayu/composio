@@ -146,7 +146,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                         {c.terdaftar} / {c.kuota_tim}
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-mint/10">
                       <div
                         className="h-full rounded-full bg-mint transition-[width] duration-500 motion-reduce:transition-none"
                         style={{ width: `${persen}%` }}

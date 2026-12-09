@@ -22,7 +22,7 @@ export default async function PanitiaMasterPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Data Master"
-        subtitle="Menambah mahasiswa atau juri sekaligus membuat akun login."
+        subtitle="Tambahkan mahasiswa atau juri untuk membuat akun mereka."
       />
 
       <WindowFrame title="tambah-mahasiswa" bodyClassName="p-5">
@@ -31,7 +31,7 @@ export default async function PanitiaMasterPage() {
       </WindowFrame>
 
       <WindowFrame title="tambah-juri" bodyClassName="p-5">
-        <SectionTitle title="Tambah Juri" subtitle="login_key = email juri." />
+        <SectionTitle title="Tambah Juri" subtitle="Juri masuk menggunakan alamat emailnya." />
         <TambahJuriForm action={tambahJuriAction} />
       </WindowFrame>
 

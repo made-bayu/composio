@@ -1,29 +1,83 @@
-node_modules/
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+coverage
+
+# Next.js
 .next/
 out/
-dist/
-build/
+build
 
+# Production
+dist
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
 .env
 .env.local
-.env.*.local
 .env.hosted
+.env.*.local
 
-supabase/.temp/
-supabase/.branches/
-
-*.log
-.DS_Store
-Thumbs.db
-tsconfig.tsbuildinfo
-
-.vercel/
-
-.secrets/
-scripts/smoke-*.cjs
-
-# Source art for the home carousel; optimized WebP ships in public/cabang
-carousel_images/
-
+# Vercel
 .vercel
-.env*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+
+# Project specific - unused docs and artifacts
+*.docx
+*.pdf
+composio_sql_changes.md
+composio_report_mods.md
+composio_design_system_db_connection_guide.md
+composio_design_alternative_scoreboard.md
+composio_base_ui_prototype.html
+summary.txt
+AGENTS.md
+
+# Scripts (dev utilities)
+scripts/
+crop.mjs
+crop.cjs
+favicon.mjs
+db-inspect*.cjs
+sync-agent-ratio.mjs
+inspect-*.mjs
+
+# Generated/working images
+carousel_images/
+logo/
+public/cabang/*.webp
+public/composio-mark.jpg
+public/favicon.ico
+
+# Supabase local dev (keep migrations, ignore local config)
+supabase/config.jsonc
+supabase/seed.sql
+supabase/tests/
+supabase/.branches/
+supabase/.temp/
+
+# Secrets
+.secrets/

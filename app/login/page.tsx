@@ -18,8 +18,8 @@ export default async function LoginPage({
         <WindowFrame title="akses" bodyClassName="p-6">
           <h1 className="font-display text-3xl font-bold text-white">Masuk ke Composio</h1>
           <p className="text-sm text-pale-sage/60 mt-2 max-w-md">
-            Gunakan satu identifier: NIM untuk mahasiswa, email untuk juri, atau
-            nama pengguna untuk panitia.
+            Mahasiswa masuk dengan NIM, juri dengan email, dan panitia dengan
+            nama pengguna.
           </p>
 
           <div className="space-y-3 mt-6">
@@ -100,7 +100,7 @@ export default async function LoginPage({
           </form>
 
           <p className="text-xs text-pale-sage/60 mt-4">
-            Belum punya akun? Hubungi panitia. Pendaftaran akun tidak dibuka untuk umum.
+            Belum punya akun? Hubungi panitia untuk mendapatkan akun.
           </p>
           <Link href="/" className="text-xs font-semibold text-mint hover:text-pale-sage mt-2 inline-block">
             ← Kembali ke beranda

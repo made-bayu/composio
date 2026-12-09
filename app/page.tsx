@@ -14,19 +14,19 @@ const TOTAL_HADIAH = 100_000_000;
 const JENIS_KOMPETISI: Record<string, { tag: "Soal" | "Proyek"; teks: string }> = {
   competitive_programming: {
     tag: "Soal",
-    teks: "Soal algoritma dengan batas waktu; peringkat dihitung dari jumlah soal AC dan waktu submisi.",
+    teks: "Selesaikan soal algoritma dalam batas waktu. Peringkat ditentukan dari jumlah soal yang diterima dan waktu pengumpulan.",
   },
   ctf: {
     tag: "Soal",
-    teks: "Tantangan keamanan siber—kriptografi, web, reverse engineering, forensik—dengan poin per flag.",
+    teks: "Pecahkan tantangan keamanan siber, mulai dari kriptografi dan web sampai reverse engineering dan forensik. Setiap flag bernilai poin.",
   },
   hackathon: {
     tag: "Proyek",
-    teks: "Membangun prototipe perangkat lunak dalam waktu terbatas, lalu dinilai juri dari ide dan demo.",
+    teks: "Buat prototipe perangkat lunak dalam waktu terbatas. Juri akan menilai ide dan demonya.",
   },
   data_science: {
     tag: "Proyek",
-    teks: "Mengolah dataset dan membangun model prediktif, dinilai juri dari metrik dan penalaran.",
+    teks: "Olah dataset dan buat model prediktif. Juri akan menilai hasil dan alasan di balik pendekatanmu.",
   },
 };
 
@@ -42,12 +42,12 @@ type IkonLangkah = "akun" | "tim" | "daftar" | "verifikasi";
 const LANGKAH: { judul: string; teks: string; ikon: IkonLangkah }[] = [
   {
     judul: "Masuk dengan NIM",
-    teks: "Akun peserta dibuat panitia. Masuk memakai NIM untuk membuka dasbor.",
+    teks: "Panitia akan membuat akunmu. Gunakan NIM untuk masuk ke dasbor.",
     ikon: "akun",
   },
   {
     judul: "Bentuk tim",
-    teks: "Kumpulkan anggota sesuai rentang cabang (1–4 orang), lalu isi data tiap anggota.",
+    teks: "Ajak temanmu dan isi data anggota sesuai ketentuan cabang yang dipilih.",
     ikon: "tim",
   },
   {
@@ -57,7 +57,7 @@ const LANGKAH: { judul: string; teks: string; ikon: IkonLangkah }[] = [
   },
   {
     judul: "Verifikasi & bertanding",
-    teks: "Panitia memverifikasi pembayaran; jadwal babak dan submisi tampil di dasbor.",
+    teks: "Panitia akan memeriksa pembayaranmu. Jadwal babak dan submisi bisa kamu lihat di dasbor.",
     ikon: "verifikasi",
   },
 ];
@@ -66,7 +66,7 @@ const FAQ: { tanya: string; jawab: string }[] = [
   {
     tanya: "Apakah saya bisa membuat akun sendiri?",
     jawab:
-      "Tidak. Akun peserta, juri, dan panitia dibuat oleh panitia. Peserta masuk menggunakan NIM yang sudah terdaftar.",
+      "Belum bisa. Akun dibuat oleh panitia. Jika sudah terdaftar, kamu bisa masuk dengan NIM.",
   },
   {
     tanya: "Berapa jumlah anggota satu tim?",
@@ -76,7 +76,7 @@ const FAQ: { tanya: string; jawab: string }[] = [
   {
     tanya: "Bagaimana pembayaran diverifikasi?",
     jawab:
-      "Unggah bukti transfer lewat dasbor tim. Panitia memeriksa bukti tersebut, lalu menandai pembayaran sebagai terverifikasi.",
+      "Unggah bukti transfer di dasbor tim. Panitia akan memeriksanya dan memperbarui status pembayaranmu.",
   },
   {
     tanya: "Bolehkah satu akun mengikuti dua cabang?",
@@ -166,9 +166,9 @@ export default async function HomePage() {
             {edisi?.tema ?? "Composio"}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-pale-sage/70 sm:text-base">
-            Competitive Programming, Capture The Flag, Hackathon, dan Data Science
-            dalam satu sistem—dari pendaftaran tim dan verifikasi pembayaran
-            hingga submisi, penilaian juri, dan peringkat.
+            Pilih tantanganmu di Competitive Programming, Capture The Flag,
+            Hackathon, atau Data Science. Daftarkan tim dan ikuti perkembangan
+            lomba lewat Composio.
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
@@ -297,7 +297,7 @@ export default async function HomePage() {
             <div className="p-5 sm:p-6">
               <div className="mb-4">
                 <h2 className="font-display text-xl font-bold text-white">Sponsor</h2>
-                <p className="mt-1 text-sm text-pale-sage/60">Pendukung edisi aktif.</p>
+                <p className="mt-1 text-sm text-pale-sage/60">Para sponsor yang mendukung Composio.</p>
               </div>
 
               {sponsor.length === 0 ? (
