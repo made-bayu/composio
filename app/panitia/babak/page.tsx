@@ -1,7 +1,8 @@
 import { getPartisipasiPanitia } from "@/lib/queries/panitia";
 import { promosikanAction, statusPartisipasiAction } from "../actions";
 import { PromosiButton, StatusSelect } from "../forms";
-import { Badge, Card, Empty, SectionTitle } from "@/components/ui";
+import { Badge, Empty, SectionTitle } from "@/components/ui";
+import { WindowFrame } from "@/components/window-frame";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Manajemen Babak" };
@@ -27,11 +28,11 @@ export default async function PanitiaBabakPage() {
         <Empty>Belum ada partisipasi babak.</Empty>
       ) : (
         Object.entries(grouped).map(([judul, items]) => (
-          <Card key={judul} className="p-5">
-            <h2 className="font-display font-bold text-pine mb-3">{judul}</h2>
+          <WindowFrame key={judul} title={judul} bodyClassName="p-5">
+            <h2 className="font-display font-bold text-white mb-3">{judul}</h2>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-hunter border-b border-pale-sage">
+                <tr className="text-left text-xs text-pale-sage/50 border-b border-hunter/50">
                   <th className="py-2">Tim</th>
                   <th className="py-2">Status</th>
                   <th className="py-2">Aksi</th>
@@ -39,8 +40,8 @@ export default async function PanitiaBabakPage() {
               </thead>
               <tbody>
                 {items.map((row) => (
-                  <tr key={row.partisipasi_id} className="border-b border-pale-sage/60">
-                    <td className="py-2 font-semibold text-pine">{row.nama_tim}</td>
+                  <tr key={row.partisipasi_id} className="border-b border-hunter/30">
+                    <td className="py-2 font-semibold text-mist">{row.nama_tim}</td>
                     <td className="py-2">
                       <Badge
                         tone={
@@ -74,7 +75,7 @@ export default async function PanitiaBabakPage() {
                 ))}
               </tbody>
             </table>
-          </Card>
+          </WindowFrame>
         ))
       )}
     </div>

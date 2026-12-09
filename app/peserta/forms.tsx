@@ -16,14 +16,14 @@ export function DaftarTimForm({
   return (
     <form action={formAction} className="space-y-5">
       <div>
-        <label htmlFor="cabang_id" className="block text-sm font-semibold text-pine">
+        <label htmlFor="cabang_id" className="block text-sm font-semibold text-mist">
           Cabang lomba
         </label>
         <select
           id="cabang_id"
           name="cabang_id"
           required
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm"
+          className="field mt-1"
         >
           <option value="">Pilih cabang</option>
           {cabang.map((c) => (
@@ -35,7 +35,7 @@ export function DaftarTimForm({
       </div>
 
       <div>
-        <label htmlFor="nama_tim" className="block text-sm font-semibold text-pine">
+        <label htmlFor="nama_tim" className="block text-sm font-semibold text-mist">
           Nama tim
         </label>
         <input
@@ -43,16 +43,16 @@ export function DaftarTimForm({
           name="nama_tim"
           required
           minLength={3}
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm"
+          className="field mt-1"
           placeholder="Contoh: Pohon Biner"
         />
       </div>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-pine">
+        <legend className="text-sm font-semibold text-mist">
           NIM anggota (termasuk Anda sebagai ketua)
         </legend>
-        <p className="text-xs text-hunter mt-1">
+        <p className="text-xs text-pale-sage/60 mt-1">
           Ketua otomatis tercatat. Tambahkan NIM anggota lain.
         </p>
         <div className="space-y-2 mt-2">
@@ -66,7 +66,7 @@ export function DaftarTimForm({
                 next[index] = e.target.value;
                 setMembers(next);
               }}
-              className="w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm font-mono-data"
+              className="field font-mono-data"
               placeholder="2210000002"
               maxLength={10}
             />
@@ -75,14 +75,14 @@ export function DaftarTimForm({
         <button
           type="button"
           onClick={() => setMembers([...members, ""])}
-          className="mt-2 text-xs font-semibold text-emerald-action"
+          className="mt-2 text-xs font-semibold text-mint hover:text-pale-sage"
         >
           + Tambah anggota
         </button>
       </fieldset>
 
       {state.error ? (
-        <p className="text-sm text-terra-text bg-terra-bg border border-terra-bg rounded-ui px-3 py-2">
+        <p className="text-sm text-danger-text bg-danger-bg border border-danger-line rounded-ui px-3 py-2">
           {state.error}
         </p>
       ) : null}
@@ -113,7 +113,7 @@ export function PembayaranForm({
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="tim_id" value={timId} />
       <div>
-        <label htmlFor="jumlah" className="block text-sm font-semibold text-pine">
+        <label htmlFor="jumlah" className="block text-sm font-semibold text-mist">
           Nominal
         </label>
         <input
@@ -123,17 +123,17 @@ export function PembayaranForm({
           min={1}
           defaultValue={jumlah}
           required
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm font-mono-data"
+          className="field mt-1 font-mono-data"
         />
       </div>
       <div>
-        <label htmlFor="metode" className="block text-sm font-semibold text-pine">
+        <label htmlFor="metode" className="block text-sm font-semibold text-mist">
           Metode
         </label>
         <select
           id="metode"
           name="metode"
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm"
+          className="field mt-1"
         >
           <option value="transfer">Transfer</option>
           <option value="va">Virtual Account</option>
@@ -141,7 +141,7 @@ export function PembayaranForm({
         </select>
       </div>
       <div>
-        <label htmlFor="bukti_url" className="block text-sm font-semibold text-pine">
+        <label htmlFor="bukti_url" className="block text-sm font-semibold text-mist">
           Tautan bukti
         </label>
         <input
@@ -149,18 +149,18 @@ export function PembayaranForm({
           name="bukti_url"
           type="url"
           required
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm font-mono-data"
+          className="field mt-1 font-mono-data"
           placeholder="https://contoh.com/bukti.png"
         />
       </div>
 
       {state.error ? (
-        <p className="text-sm text-terra-text bg-terra-bg border border-terra-bg rounded-ui px-3 py-2">
+        <p className="text-sm text-danger-text bg-danger-bg border border-danger-line rounded-ui px-3 py-2">
           {state.error}
         </p>
       ) : null}
       {state.ok ? (
-        <p className="text-sm text-forest bg-mist border border-mint rounded-ui px-3 py-2">
+        <p className="text-sm text-ok-text bg-ok-bg border border-ok-line rounded-ui px-3 py-2">
           Bukti terkirim. Menunggu verifikasi panitia.
         </p>
       ) : null}
@@ -193,14 +193,14 @@ export function SubmisiForm({
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="partisipasi_id" value={partisipasiId} />
       <div>
-        <label htmlFor="bahasa_id" className="block text-sm font-semibold text-pine">
+        <label htmlFor="bahasa_id" className="block text-sm font-semibold text-mist">
           Bahasa
         </label>
         <select
           id="bahasa_id"
           name="bahasa_id"
           required
-          className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm"
+          className="field mt-1"
         >
           <option value="">Pilih bahasa</option>
           {bahasa.map((b) => (
@@ -213,7 +213,7 @@ export function SubmisiForm({
 
       {isProyek ? (
         <div>
-          <label htmlFor="repo_url" className="block text-sm font-semibold text-pine">
+          <label htmlFor="repo_url" className="block text-sm font-semibold text-mist">
             Tautan repositori
           </label>
           <input
@@ -221,32 +221,32 @@ export function SubmisiForm({
             name="repo_url"
             type="url"
             required
-            className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm font-mono-data"
+            className="field mt-1 font-mono-data"
             placeholder="https://github.com/tim/proyek"
           />
         </div>
       ) : (
         <div>
-          <label htmlFor="kode_soal" className="block text-sm font-semibold text-pine">
+          <label htmlFor="kode_soal" className="block text-sm font-semibold text-mist">
             Kode soal
           </label>
           <input
             id="kode_soal"
             name="kode_soal"
             required
-            className="mt-1 w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm font-mono-data uppercase"
+            className="field mt-1 font-mono-data uppercase"
             placeholder="A"
           />
         </div>
       )}
 
       {state.error ? (
-        <p className="text-sm text-terra-text bg-terra-bg border border-terra-bg rounded-ui px-3 py-2">
+        <p className="text-sm text-danger-text bg-danger-bg border border-danger-line rounded-ui px-3 py-2">
           {state.error}
         </p>
       ) : null}
       {state.ok ? (
-        <p className="text-sm text-forest bg-mist border border-mint rounded-ui px-3 py-2">
+        <p className="text-sm text-ok-text bg-ok-bg border border-ok-line rounded-ui px-3 py-2">
           Submisi tercatat.
         </p>
       ) : null}

@@ -22,7 +22,7 @@ export function SkorForm({
       <input type="hidden" name="partisipasi_id" value={partisipasiId} />
 
       <div className="flex items-center gap-3">
-        <label htmlFor={`skor-${partisipasiId}`} className="text-xs font-semibold text-hunter">
+        <label htmlFor={`skor-${partisipasiId}`} className="text-xs font-semibold text-pale-sage/60">
           Skor
         </label>
         <input
@@ -35,9 +35,9 @@ export function SkorForm({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           required
-          className="w-24 rounded-ui border border-pale-sage bg-white px-3 py-1.5 text-sm font-mono-data"
+          className="field max-w-24 font-mono-data"
         />
-        <span className="text-xs text-hunter">0–100</span>
+        <span className="text-xs text-pale-sage/50">0–100</span>
       </div>
 
       <textarea
@@ -45,13 +45,13 @@ export function SkorForm({
         rows={2}
         defaultValue={catatan ?? ""}
         placeholder="Catatan penilaian (opsional)"
-        className="w-full rounded-ui border border-pale-sage bg-white px-3 py-2 text-sm"
+        className="field"
       />
 
       {state.error ? (
-        <p className="text-xs text-terra-text">{state.error}</p>
+        <p className="text-xs text-danger-text">{state.error}</p>
       ) : null}
-      {state.ok ? <p className="text-xs text-forest">Skor tersimpan.</p> : null}
+      {state.ok ? <p className="text-xs text-mint">Skor tersimpan.</p> : null}
 
       <button
         type="submit"

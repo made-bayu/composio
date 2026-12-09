@@ -49,7 +49,7 @@ export default async function RootLayout({
       lang="id"
       className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col bg-pine text-mist">
         <SiteHeader session={session} />
         <main className="flex-1">{children}</main>
         <SiteFooter />

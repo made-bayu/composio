@@ -6,7 +6,8 @@ import { getPartisipasiTim } from "@/lib/queries/peserta";
 import { isProjectCategory, waktu } from "@/lib/format";
 import { kirimSubmisiAction } from "../../../actions";
 import { SubmisiForm } from "../../../forms";
-import { Badge, Card, Empty, SectionTitle } from "@/components/ui";
+import { Badge, Empty, PageShell, SectionTitle } from "@/components/ui";
+import { WindowFrame } from "@/components/window-frame";
 
 export const dynamic = "force-dynamic";
 
@@ -63,75 +64,81 @@ export default async function SubmisiPage({
   const proyek = isProjectCategory(tim.kategori);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div>
-        <Link href="/peserta" className="text-xs font-semibold text-emerald-action">
-          ← Dasbor peserta
-        </Link>
-        <h1 className="font-display text-2xl font-bold text-pine mt-2">
-          Submisi · {tim.nama_tim}
-        </h1>
-        <p className="text-sm text-hunter mt-1">
-          {tim.nama_cabang} · {proyek ? "berbasis proyek" : "berbasis soal"}
-        </p>
+    <PageShell size="md">
+      <div className="space-y-6">
+        <WindowFrame title="submisi" bodyClassName="p-6">
+          <Link href="/peserta" className="text-xs font-semibold text-mint hover:text-pale-sage">
+            ← Dasbor peserta
+          </Link>
+          <h1 className="font-display text-2xl font-bold text-white mt-2">
+            Submisi · {tim.nama_tim}
+          </h1>
+          <p className="text-sm text-pale-sage/60 mt-1">
+            {tim.nama_cabang} · {proyek ? "berbasis proyek" : "berbasis soal"}
+          </p>
+        </WindowFrame>
+
+        {daftar.length === 0 ? (
+          <Empty>Tim belum masuk babak mana pun.</Empty>
+        ) : (
+          daftar.map((p) => (
+            <WindowFrame
+              key={p.partisipasi_id}
+              title={`babak-${p.urutan}`}
+              bodyClassName="p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <SectionTitle title={`${p.urutan}. ${p.nama_tahap}`} />
+                <Badge tone={p.status === "lolos" ? "success" : p.status === "gugur" ? "danger" : "warning"}>
+                  {p.status}
+                </Badge>
+              </div>
+
+              <SubmisiForm
+                action={kirimSubmisiAction}
+                partisipasiId={p.partisipasi_id}
+                bahasa={bahasa}
+                isProyek={proyek}
+              />
+
+              <div>
+                <p className="text-xs font-semibold text-pale-sage/50 uppercase tracking-wide mb-2">
+                  Riwayat submisi
+                </p>
+                {p.riwayat.length === 0 ? (
+                  <p className="text-sm text-pale-sage/60">Belum ada submisi.</p>
+                ) : (
+                  <ul className="divide-y divide-hunter/40">
+                    {p.riwayat.map((s) => (
+                      <li key={s.submisi_id} className="py-2 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-mono-data text-mist">
+                            {s.kode_soal ?? s.repo_url ?? "-"}
+                          </p>
+                          <p className="text-xs text-pale-sage/60">
+                            {s.nama_bahasa} · {waktu(s.waktu_submit)}
+                          </p>
+                        </div>
+                        <Badge
+                          tone={
+                            s.verdict === "AC"
+                              ? "success"
+                              : s.verdict === "pending"
+                                ? "warning"
+                                : "danger"
+                          }
+                        >
+                          {s.verdict}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </WindowFrame>
+          ))
+        )}
       </div>
-
-      {daftar.length === 0 ? (
-        <Empty>Tim belum masuk babak mana pun.</Empty>
-      ) : (
-        daftar.map((p) => (
-          <Card key={p.partisipasi_id} className="p-5 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <SectionTitle title={`${p.urutan}. ${p.nama_tahap}`} />
-              <Badge tone={p.status === "lolos" ? "success" : p.status === "gugur" ? "danger" : "warning"}>
-                {p.status}
-              </Badge>
-            </div>
-
-            <SubmisiForm
-              action={kirimSubmisiAction}
-              partisipasiId={p.partisipasi_id}
-              bahasa={bahasa}
-              isProyek={proyek}
-            />
-
-            <div>
-              <p className="text-xs font-semibold text-hunter uppercase tracking-wide mb-2">
-                Riwayat submisi
-              </p>
-              {p.riwayat.length === 0 ? (
-                <p className="text-sm text-hunter">Belum ada submisi.</p>
-              ) : (
-                <ul className="divide-y divide-pale-sage">
-                  {p.riwayat.map((s) => (
-                    <li key={s.submisi_id} className="py-2 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-mono-data text-pine">
-                          {s.kode_soal ?? s.repo_url ?? "-"}
-                        </p>
-                        <p className="text-xs text-hunter">
-                          {s.nama_bahasa} · {waktu(s.waktu_submit)}
-                        </p>
-                      </div>
-                      <Badge
-                        tone={
-                          s.verdict === "AC"
-                            ? "success"
-                            : s.verdict === "pending"
-                              ? "warning"
-                              : "danger"
-                        }
-                      >
-                        {s.verdict}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </Card>
-        ))
-      )}
-    </div>
+    </PageShell>
   );
 }

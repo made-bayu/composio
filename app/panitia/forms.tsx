@@ -5,10 +5,10 @@ import type { PanitiaState } from "./actions";
 
 function Msg({ state }: { state: PanitiaState }) {
   if (state.error) {
-    return <p className="text-xs text-terra-text mt-2">{state.error}</p>;
+    return <p className="text-xs text-danger-text mt-2">{state.error}</p>;
   }
   if (state.ok) {
-    return <p className="text-xs text-forest mt-2">{state.ok}</p>;
+    return <p className="text-xs text-mint mt-2">{state.ok}</p>;
   }
   return null;
 }
@@ -42,8 +42,8 @@ export function VerifikasiButtons({
                 value === "terverifikasi"
                   ? "bg-emerald-action text-white border-emerald-action"
                   : value === "ditolak"
-                    ? "bg-terra-bg text-terra-text border-terra-bg"
-                    : "bg-crisp text-hunter border-pale-sage"
+                    ? "bg-danger-bg text-danger-text border-danger-line"
+                    : "bg-white/[0.06] text-pale-sage/70 border-hunter/60"
               } disabled:opacity-40`}
             >
               {label}
@@ -80,7 +80,7 @@ export function StatusSelect({
           name="status"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className="rounded-ui border border-pale-sage bg-white px-2 py-1 text-xs"
+          className="field max-w-40 text-xs"
         >
           <option value="berjalan">berjalan</option>
           <option value="lolos">lolos</option>
@@ -89,7 +89,7 @@ export function StatusSelect({
         <button
           type="submit"
           disabled={pending}
-          className="px-2.5 py-1 rounded-ui bg-forest text-white text-xs font-semibold disabled:opacity-50"
+          className="px-2.5 py-1 rounded-ui bg-hunter text-white text-xs font-semibold hover:bg-emerald-action disabled:opacity-50"
         >
           {pending ? "…" : "Ubah"}
         </button>
@@ -118,7 +118,7 @@ export function PromosiButton({
         <button
           type="submit"
           disabled={pending}
-          className="px-2.5 py-1 rounded-ui border border-pale-sage text-xs font-semibold text-forest hover:bg-mist disabled:opacity-50"
+          className="px-2.5 py-1 rounded-ui border border-hunter/60 text-xs font-semibold text-pale-sage/80 hover:bg-white/5 hover:text-white disabled:opacity-50"
         >
           {pending ? "…" : "Babak berikutnya"}
         </button>
@@ -139,11 +139,11 @@ export function TambahMahasiswaForm({
 
   return (
     <form action={formAction} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <input name="nrp" placeholder="NRP 10 digit" maxLength={10} required className="rounded-ui border border-pale-sage px-3 py-2 text-sm font-mono-data" />
-      <input name="nama_lengkap" placeholder="Nama lengkap" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <input name="email" type="email" placeholder="email@example.com" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <input name="no_hp" placeholder="Nomor HP" className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <select name="departemen_id" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm">
+      <input name="nrp" placeholder="NRP 10 digit" maxLength={10} required className="field font-mono-data" />
+      <input name="nama_lengkap" placeholder="Nama lengkap" required className="field" />
+      <input name="email" type="email" placeholder="email@example.com" required className="field" />
+      <input name="no_hp" placeholder="Nomor HP" className="field" />
+      <select name="departemen_id" required className="field">
         <option value="">Departemen</option>
         {departemen.map((d) => (
           <option key={d.departemen_id} value={d.departemen_id}>
@@ -151,9 +151,9 @@ export function TambahMahasiswaForm({
           </option>
         ))}
       </select>
-      <input name="angkatan" type="number" min={2015} defaultValue={2024} className="rounded-ui border border-pale-sage px-3 py-2 text-sm font-mono-data" />
+      <input name="angkatan" type="number" min={2015} defaultValue={2024} className="field font-mono-data" />
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold disabled:opacity-50">
+        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold hover:bg-mint disabled:opacity-50">
           {pending ? "Menyimpan…" : "Tambah mahasiswa + akun"}
         </button>
         <Msg state={state} />
@@ -171,16 +171,16 @@ export function TambahJuriForm({
 
   return (
     <form action={formAction} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <input name="nama_juri" placeholder="Nama juri" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <input name="email" type="email" placeholder="email@example.com" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <select name="asal" className="rounded-ui border border-pale-sage px-3 py-2 text-sm">
+      <input name="nama_juri" placeholder="Nama juri" required className="field" />
+      <input name="email" type="email" placeholder="email@example.com" required className="field" />
+      <select name="asal" className="field">
         <option value="dosen">Dosen</option>
         <option value="alumni">Alumni</option>
         <option value="industri">Industri</option>
       </select>
-      <input name="keahlian" placeholder="Keahlian" className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
+      <input name="keahlian" placeholder="Keahlian" className="field" />
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold disabled:opacity-50">
+        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold hover:bg-mint disabled:opacity-50">
           {pending ? "Menyimpan…" : "Tambah juri + akun"}
         </button>
         <Msg state={state} />
@@ -198,11 +198,11 @@ export function TambahSponsorForm({
 
   return (
     <form action={formAction} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <input name="nama_perusahaan" placeholder="Nama perusahaan" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <input name="bidang_industri" placeholder="Bidang industri" className="rounded-ui border border-pale-sage px-3 py-2 text-sm" />
-      <input name="kontak_email" type="email" placeholder="email@example.com" required className="rounded-ui border border-pale-sage px-3 py-2 text-sm sm:col-span-2" />
+      <input name="nama_perusahaan" placeholder="Nama perusahaan" required className="field" />
+      <input name="bidang_industri" placeholder="Bidang industri" className="field" />
+      <input name="kontak_email" type="email" placeholder="email@example.com" required className="field sm:col-span-2" />
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold disabled:opacity-50">
+        <button type="submit" disabled={pending} className="px-4 py-2 rounded-ui bg-emerald-action text-white text-sm font-semibold hover:bg-mint disabled:opacity-50">
           {pending ? "Menyimpan…" : "Tambah sponsor"}
         </button>
         <Msg state={state} />

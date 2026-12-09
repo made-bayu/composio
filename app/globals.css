@@ -20,6 +20,16 @@
   --color-terra-text: #b93815;
   --color-terra-bg: #fdece8;
 
+  --color-danger-text: #ffb4a8;
+  --color-danger-bg: #3a1512;
+  --color-danger-line: #6b2a22;
+  --color-warn-text: #f5cd7c;
+  --color-warn-bg: #33250b;
+  --color-warn-line: #5f4813;
+  --color-ok-text: #8fe3b8;
+  --color-ok-bg: #0d2c20;
+  --color-ok-line: #1f5c41;
+
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -32,9 +42,13 @@
     scroll-behavior: smooth;
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    background-color: var(--color-crisp);
-    color: var(--color-pine);
+    background-color: var(--color-pine);
+    color: var(--color-mist);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -60,9 +74,46 @@
   }
 
   .card {
-    background-color: #fff;
-    border: 1px solid var(--color-pale-sage);
+    background-color: var(--color-panel);
+    border: 1px solid rgba(45, 106, 79, 0.6);
     border-radius: var(--radius-ui);
+  }
+
+  /* Shared dark form control used by every dashboard form. */
+  .field {
+    width: 100%;
+    border-radius: var(--radius-ui);
+    border: 1px solid rgba(45, 106, 79, 0.75);
+    background-color: rgba(4, 16, 11, 0.55);
+    color: var(--color-mist);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .field::placeholder {
+    color: rgba(183, 228, 199, 0.35);
+  }
+
+  .field:hover {
+    border-color: rgba(82, 183, 136, 0.55);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-mint);
+    box-shadow: 0 0 0 1px rgba(82, 183, 136, 0.45);
+  }
+
+  .field:disabled {
+    opacity: 0.6;
+  }
+
+  select.field {
+    padding-right: 2rem;
   }
 
   /* Subtle square tiling for dark hero backgrounds. */
@@ -85,12 +136,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f7fbf8;
+  background: var(--color-pine);
 }
 ::-webkit-scrollbar-thumb {
-  background: #b7e4c7;
+  background: var(--color-hunter);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #74c69d;
+  background: var(--color-emerald-action);
 }
