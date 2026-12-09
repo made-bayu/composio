@@ -6,7 +6,9 @@ export function SiteFooter() {
           <span className="font-semibold text-pale-sage/90">Composio 2026</span> — platform
           kompetisi pemrograman.
         </span>
-        <span className="text-[10px] text-pale-sage/40">developed by kaze</span>
+        <span className="text-[10px] text-pale-sage/40">
+          Praktikum Akhir Basis Data · developed by kaze
+        </span>
       </div>
     </footer>
   );
