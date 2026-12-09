@@ -47,6 +47,7 @@ export default async function RootLayout({
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
       className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-pine text-mist">
