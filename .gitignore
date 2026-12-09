@@ -68,9 +68,6 @@ inspect-*.mjs
 # Generated/working images
 carousel_images/
 logo/
-public/cabang/*.webp
-public/composio-mark.jpg
-public/favicon.ico
 
 # Supabase local dev (keep migrations, ignore local config)
 supabase/config.jsonc
