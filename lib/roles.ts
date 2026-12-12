@@ -1,16 +1,12 @@
 // Pure role helpers. Kept separate from `lib/auth.ts` so client components can
 // import them without pulling in `next/headers` and `jose`.
 
-export type Role = "mahasiswa" | "juri" | "panitia";
+export type Role = "peserta" | "panitia";
 
 export function homeFor(role: Role): string {
-  if (role === "mahasiswa") return "/peserta";
-  if (role === "juri") return "/juri";
-  return "/panitia";
+  return role === "peserta" ? "/peserta" : "/panitia";
 }
 
 export function roleLabel(role: Role): string {
-  if (role === "mahasiswa") return "Peserta";
-  if (role === "juri") return "Juri";
-  return "Panitia";
+  return role === "peserta" ? "Peserta" : "Panitia";
 }

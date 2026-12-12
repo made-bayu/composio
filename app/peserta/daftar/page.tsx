@@ -1,43 +1,129 @@
 import Link from "next/link";
-import { requireRole } from "@/lib/auth";
-import { getCabang } from "@/lib/queries/public";
-import { daftarTimAction } from "../actions";
-import { DaftarTimForm } from "../forms";
-import { PageShell } from "@/components/ui";
+import { redirect } from "next/navigation";
+import { Badge, Card, PageShell } from "@/components/ui";
 import { WindowFrame } from "@/components/window-frame";
+import { requireRole } from "@/lib/auth";
+import { rupiah, tanggal } from "@/lib/format";
+import { getTahapPilihan } from "@/lib/queries/peserta";
+import { daftarAction } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Daftar Tim" };
+export const metadata = { title: "Daftar Tahap" };
 
-export default async function DaftarTimPage() {
-  await requireRole("mahasiswa");
-  const cabang = await getCabang();
+export default async function DaftarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const session = await requireRole("peserta");
+  if (!session.pesertaId) redirect("/login");
+  const { error } = await searchParams;
+
+  const tahap = await getTahapPilihan(session.pesertaId);
+  const tersedia = tahap.filter((t) => !t.sudah_terdaftar && t.dibuka && t.memenuhi_syarat);
 
   return (
-    <PageShell size="sm">
-      <WindowFrame title="peserta/daftar" bodyClassName="p-6 sm:p-8 space-y-6">
-        <div>
-          <Link href="/peserta" className="text-xs font-semibold text-mint hover:text-pale-sage">
-            ← Dasbor peserta
-          </Link>
-          <h1 className="font-display text-2xl font-bold text-white mt-2">Daftar Tim</h1>
-          <p className="text-sm text-pale-sage/60 mt-1">
-            Data tim dan anggota disimpan dalam satu transaksi. Kuota, batas waktu, dan
-            aturan keanggotaan diperiksa basis data.
-          </p>
-        </div>
+    <PageShell size="lg">
+      <div className="space-y-6">
+        <WindowFrame title="peserta/daftar-tahap">
+          <div className="p-5 sm:p-6">
+            <h1 className="font-display text-2xl font-bold text-white">Daftar Tahap</h1>
+            <p className="mt-1 text-sm text-pale-sage/60">
+              Satu peserta hanya boleh terdaftar sekali pada tiap tahap. Final terbuka bila
+              peringkatmu masuk kuota lolos penyisihan.
+            </p>
 
-        <DaftarTimForm
-          action={daftarTimAction}
-          cabang={cabang.map((c) => ({
-            cabang_id: c.cabang_id,
-            nama_cabang: c.nama_cabang,
-            min_anggota: c.min_anggota,
-            maks_anggota: c.maks_anggota,
-            sisa_kuota: c.sisa_kuota,
-          }))}
-        />
-      </WindowFrame>
+            <div className="mt-5 space-y-3">
+              {tahap.map((t) => {
+                const alasan = t.sudah_terdaftar
+                  ? "Sudah terdaftar"
+                  : !t.memenuhi_syarat
+                    ? `Belum lolos (peringkat ${t.peringkat_sebelumnya ?? "—"} di luar kuota)`
+                    : !t.dibuka
+                      ? "Pendaftaran ditutup"
+                      : "Terbuka";
+                return (
+                  <Card key={t.id_tahap} className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-sm font-semibold text-mist">{t.nama_tahap}</h2>
+                          <Badge tone={t.mode_pelaksanaan === "Online" ? "success" : "info"}>
+                            {t.mode_pelaksanaan}
+                          </Badge>
+                          <Badge
+                            tone={
+                              alasan === "Terbuka"
+                                ? "success"
+                                : alasan === "Sudah terdaftar"
+                                  ? "info"
+                                  : "warning"
+                            }
+                          >
+                            {alasan}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-xs text-pale-sage/50">
+                          {rupiah(t.biaya_pendaftaran)} · mulai {tanggal(t.tanggal_mulai)} · kuota
+                          lolos {t.kuota_lolos}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        </WindowFrame>
+
+        <WindowFrame title="peserta/form-pendaftaran" bodyClassName="p-5 sm:p-6">
+          <h2 className="font-display text-lg font-bold text-white">Pilih Tahap</h2>
+          <p className="mt-1 text-sm text-pale-sage/60">
+            Setelah mendaftar, kamu langsung diarahkan ke halaman pembayaran.
+          </p>
+
+          {error ? (
+            <p className="mt-4 rounded-ui border border-danger-line bg-danger-bg px-3 py-2 text-sm text-danger-text">
+              {error}
+            </p>
+          ) : null}
+
+          {tersedia.length === 0 ? (
+            <p className="mt-4 rounded-ui border border-dashed border-hunter/50 px-3 py-4 text-sm text-pale-sage/50">
+              Tidak ada tahap yang bisa didaftar saat ini. Lihat status di atas; hubungi panitia
+              bila perlu.
+            </p>
+          ) : (
+            <form action={daftarAction} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="id_tahap" className="block text-sm font-semibold text-mist">
+                  Tahap
+                </label>
+                <select id="id_tahap" name="id_tahap" required className="field mt-1">
+                  <option value="">Pilih tahap</option>
+                  {tersedia.map((t) => (
+                    <option key={t.id_tahap} value={t.id_tahap}>
+                      {t.nama_tahap} — {rupiah(t.biaya_pendaftaran)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  className="rounded-ui bg-emerald-action px-4 py-2 text-sm font-semibold text-white hover:bg-mint"
+                >
+                  Daftar & buat tagihan
+                </button>
+                <Link href="/peserta" className="text-sm font-semibold text-pale-sage/60 hover:text-mist">
+                  ← Kembali ke dasbor
+                </Link>
+              </div>
+            </form>
+          )}
+        </WindowFrame>
+      </div>
     </PageShell>
   );
 }

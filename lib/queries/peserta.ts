@@ -1,180 +1,215 @@
-import { query, queryOne } from "@/lib/db";
-import { isProjectCategory } from "@/lib/format";
+import { getPool, query, queryOne } from "@/lib/db";
 
-export type TimRingkas = {
-  tim_id: number;
-  nama_tim: string;
-  cabang_id: number;
-  nama_cabang: string;
-  kategori: string;
-  ketua_nrp: string;
-  status_bayar: string | null;
-  terdaftar_resmi: boolean;
+export type ProfilPeserta = {
+  id_peserta: number;
+  nama_peserta: string;
+  asal_sekolah: string;
+  email: string;
+  no_telepon: string;
+  tanggal_daftar: string;
 };
 
-export async function getTimMahasiswa(nrp: string): Promise<TimRingkas[]> {
-  return query<TimRingkas>(
-    `select t.tim_id, t.nama_tim, t.cabang_id, c.nama_cabang, c.kategori,
-            t.ketua_nrp,
-            (select p.status from pembayaran p
-              where p.tim_id = t.tim_id
-              order by p.tgl_bayar desc limit 1) as status_bayar,
-            exists (select 1 from pembayaran p
-                     where p.tim_id = t.tim_id and p.status = 'terverifikasi') as terdaftar_resmi
-       from anggota_tim a
-       join tim t on t.tim_id = a.tim_id
-       join cabang_lomba c on c.cabang_id = t.cabang_id
-      where a.nrp = $1
-      order by t.tgl_daftar desc`,
-    [nrp],
-  );
-}
-
-export type Anggota = {
-  nrp: string;
-  nama_lengkap: string;
-  departemen: string;
-};
-
-export async function getAnggota(timId: number): Promise<Anggota[]> {
-  return query<Anggota>(
-    `select m.nrp, m.nama_lengkap, d.nama_departemen as departemen
-       from anggota_tim a
-       join mahasiswa m on m.nrp = a.nrp
-       join departemen d on d.departemen_id = m.departemen_id
-      where a.tim_id = $1
-      order by m.nama_lengkap`,
-    [timId],
-  );
-}
-
-export type Partisipasi = {
-  partisipasi_id: number;
-  tim_id: number;
-  tahap_id: number;
+export type PendaftaranPeserta = {
+  id_pendaftaran: number;
+  id_tahap: number;
   nama_tahap: string;
-  urutan: number;
-  cabang_id: number;
-  kategori: string;
-  status: string;
+  mode_pelaksanaan: "Online" | "Offline";
+  biaya_pendaftaran: string;
+  kuota_lolos: number;
+  tanggal_mulai: string;
+  tanggal_registrasi: string;
+  status_pendaftaran: "Menunggu Pembayaran" | "Terdaftar" | "Ditolak";
+  id_pembayaran: number | null;
+  status_verifikasi: "Pending" | "Lunas" | "Ditolak" | null;
+  metode_pembayaran: string | null;
+  jumlah_bayar: string | null;
+  skor: string | null;
+  peringkat: number | null;
 };
 
-export async function getPartisipasiTim(timId: number): Promise<Partisipasi[]> {
-  return query<Partisipasi>(
-    `select pt.partisipasi_id, pt.tim_id, pt.tahap_id, th.nama_tahap,
-            th.urutan, th.cabang_id, c.kategori, pt.status
-       from partisipasi_tahap pt
-       join tahap th on th.tahap_id = pt.tahap_id
-       join cabang_lomba c on c.cabang_id = th.cabang_id
-      where pt.tim_id = $1
-      order by th.urutan`,
-    [timId],
+export type TahapPilihan = {
+  id_tahap: number;
+  nama_tahap: string;
+  mode_pelaksanaan: "Online" | "Offline";
+  biaya_pendaftaran: string;
+  kuota_lolos: number;
+  tanggal_mulai: string;
+  sudah_terdaftar: boolean;
+  dibuka: boolean;
+  memenuhi_syarat: boolean;
+  peringkat_sebelumnya: number | null;
+};
+
+export type RingkasanPeserta = {
+  jumlah_pendaftaran: number;
+  jumlah_lunas: number;
+  total_dibayar: string;
+  skor_terbaik: string | null;
+};
+
+export async function getProfilPeserta(idPeserta: number): Promise<ProfilPeserta | null> {
+  return queryOne<ProfilPeserta>(
+    `select id_peserta, nama_peserta, asal_sekolah, email, no_telepon,
+            tanggal_daftar::text
+       from peserta
+      where id_peserta = $1`,
+    [idPeserta],
   );
 }
 
-export async function getSubmisi(partisipasiId: number) {
-  return query<{
-    submisi_id: number;
-    kode_soal: string | null;
-    verdict: string;
-    waktu_submit: string;
-    repo_url: string | null;
-    nama_bahasa: string;
+export async function getPendaftaranPeserta(idPeserta: number): Promise<PendaftaranPeserta[]> {
+  return query<PendaftaranPeserta>(
+    `select pd.id_pendaftaran,
+            tl.id_tahap, tl.nama_tahap, tl.mode_pelaksanaan,
+            tl.biaya_pendaftaran::text, tl.kuota_lolos,
+            tl.tanggal_mulai::text, pd.tanggal_registrasi::text,
+            pd.status_pendaftaran,
+            p.id_pembayaran, p.status_verifikasi, p.metode_pembayaran,
+            p.jumlah_bayar::text,
+            h.skor::text,
+            k.peringkat::int
+       from pendaftaran pd
+       join tahap_lomba tl on tl.id_tahap = pd.id_tahap
+       left join lateral (
+         select id_pembayaran, status_verifikasi, metode_pembayaran, jumlah_bayar
+           from pembayaran
+          where id_pendaftaran = pd.id_pendaftaran
+          order by id_pembayaran desc
+          limit 1
+       ) p on true
+       left join hasil h on h.id_pendaftaran = pd.id_pendaftaran
+       left join v_klasemen k on k.id_pendaftaran = pd.id_pendaftaran
+      where pd.id_peserta = $1
+      order by tl.tanggal_mulai`,
+    [idPeserta],
+  );
+}
+
+export async function getRingkasanPeserta(idPeserta: number): Promise<RingkasanPeserta> {
+  const row = await queryOne<RingkasanPeserta>(
+    `select count(pd.id_pendaftaran)::int as jumlah_pendaftaran,
+            count(p.id_pembayaran) filter (where p.status_verifikasi = 'Lunas')::int as jumlah_lunas,
+            coalesce(sum(p.jumlah_bayar) filter (where p.status_verifikasi = 'Lunas'), 0)::text as total_dibayar,
+            (select max(skor)::text from hasil h
+               join pendaftaran d on d.id_pendaftaran = h.id_pendaftaran
+              where d.id_peserta = $1) as skor_terbaik
+       from pendaftaran pd
+       left join lateral (
+         select id_pembayaran, status_verifikasi, jumlah_bayar
+           from pembayaran
+          where id_pendaftaran = pd.id_pendaftaran
+          order by id_pembayaran desc
+          limit 1
+       ) p on true
+      where pd.id_peserta = $1`,
+    [idPeserta],
+  );
+  return row ?? { jumlah_pendaftaran: 0, jumlah_lunas: 0, total_dibayar: "0", skor_terbaik: null };
+}
+
+/**
+ * All stages annotated for the registration form: whether the participant is
+ * already registered, whether the window is open, and whether the result in
+ * the previous stage is inside that stage's kuota_lolos.
+ */
+export async function getTahapPilihan(idPeserta: number): Promise<TahapPilihan[]> {
+  const tahap = await query<{
+    id_tahap: number;
+    nama_tahap: string;
+    mode_pelaksanaan: "Online" | "Offline";
+    biaya_pendaftaran: string;
+    kuota_lolos: number;
+    tanggal_mulai: string;
+    tanggal_selesai: string;
   }>(
-    `select s.submisi_id, s.kode_soal, s.verdict,
-            s.waktu_submit::text, s.repo_url, b.nama_bahasa
-       from submisi s
-       join bahasa_pemrograman b on b.bahasa_id = s.bahasa_id
-      where s.partisipasi_id = $1
-      order by s.waktu_submit desc`,
-    [partisipasiId],
+    `select id_tahap, nama_tahap, mode_pelaksanaan, biaya_pendaftaran::text,
+            kuota_lolos, tanggal_mulai::text, tanggal_selesai::text
+       from tahap_lomba
+      order by tanggal_mulai`,
   );
+
+  const terdaftar = new Set(
+    (
+      await query<{ id_tahap: number }>(
+        `select id_tahap from pendaftaran where id_peserta = $1`,
+        [idPeserta],
+      )
+    ).map((r) => r.id_tahap),
+  );
+
+  const peringkat = new Map(
+    (
+      await query<{ id_tahap: number; peringkat: number }>(
+        `select id_tahap, peringkat::int from v_klasemen where id_peserta = $1`,
+        [idPeserta],
+      )
+    ).map((r) => [r.id_tahap, r.peringkat]),
+  );
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  return tahap.map((t, i) => {
+    const prev = tahap[i - 1];
+    const rank = prev ? (peringkat.get(prev.id_tahap) ?? null) : null;
+    return {
+      id_tahap: t.id_tahap,
+      nama_tahap: t.nama_tahap,
+      mode_pelaksanaan: t.mode_pelaksanaan,
+      biaya_pendaftaran: t.biaya_pendaftaran,
+      kuota_lolos: t.kuota_lolos,
+      tanggal_mulai: t.tanggal_mulai,
+      sudah_terdaftar: terdaftar.has(t.id_tahap),
+      dibuka: today <= t.tanggal_mulai,
+      memenuhi_syarat: prev ? rank !== null && rank <= prev.kuota_lolos : true,
+      peringkat_sebelumnya: rank,
+    };
+  });
 }
 
-export async function getPembayaran(timId: number) {
-  return query<{
-    pembayaran_id: number;
-    jumlah: string;
-    metode: string | null;
-    bukti_url: string | null;
-    status: string;
-    tgl_bayar: string;
-  }>(
-    `select pembayaran_id, jumlah::text, metode, bukti_url, status, tgl_bayar::text
-       from pembayaran
-      where tim_id = $1
-      order by tgl_bayar desc`,
-    [timId],
-  );
+export async function getPendaftaran(
+  idPendaftaran: number,
+  idPeserta: number,
+): Promise<PendaftaranPeserta | null> {
+  const rows = await getPendaftaranPeserta(idPeserta);
+  return rows.find((r) => r.id_pendaftaran === idPendaftaran) ?? null;
 }
 
-export async function getMahasiswaByNrp(nrp: string) {
-  return queryOne<{
-    nrp: string;
-    nama_lengkap: string;
-    email: string;
-    departemen: string;
-    angkatan: number;
-  }>(
-    `select m.nrp, m.nama_lengkap, m.email, d.nama_departemen as departemen, m.angkatan
-       from mahasiswa m
-       join departemen d on d.departemen_id = m.departemen_id
-      where m.nrp = $1`,
-    [nrp],
-  );
+/** Calls sp_daftar_tahap; the procedure validates duplicates, date, and qualification. */
+export async function daftarTahap(idPeserta: number, idTahap: number): Promise<number | null> {
+  const client = await getPool().connect();
+  try {
+    await client.query("begin");
+    const res = await client.query<{ o_id_pendaftaran: number }>(
+      "call sp_daftar_tahap($1, $2, null)",
+      [idPeserta, idTahap],
+    );
+    await client.query("commit");
+    return res.rows[0]?.o_id_pendaftaran ?? null;
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
-export async function getCekAnggota(nrp: string) {
-  return queryOne<{ nrp: string; nama_lengkap: string; departemen: string }>(
-    `select m.nrp, m.nama_lengkap, d.nama_departemen as departemen
-       from mahasiswa m
-       join departemen d on d.departemen_id = m.departemen_id
-      where m.nrp = $1`,
-    [nrp],
+/** Updates the method on the pending payment that belongs to this participant. */
+export async function simpanMetodePembayaran(
+  idPendaftaran: number,
+  idPeserta: number,
+  metode: string,
+): Promise<number | null> {
+  const row = await queryOne<{ id_pembayaran: number }>(
+    `update pembayaran p
+        set metode_pembayaran = $3,
+            tanggal_bayar = now()
+       from pendaftaran pd
+      where p.id_pendaftaran = pd.id_pendaftaran
+        and pd.id_pendaftaran = $1
+        and pd.id_peserta = $2
+        and p.status_verifikasi = 'Pending'
+      returning p.id_pembayaran`,
+    [idPendaftaran, idPeserta, metode],
   );
-}
-
-export async function getKategoriCabang(cabangId: number): Promise<string | null> {
-  const row = await queryOne<{ kategori: string }>(
-    `select kategori from cabang_lomba where cabang_id = $1`,
-    [cabangId],
-  );
-  return row?.kategori ?? null;
-}
-
-export { isProjectCategory };
-
-/** Dashboard payload in one round trip: profile, teams, stages, payments. */
-export async function getDasborPeserta(nrp: string) {
-  const [profil, tims, partisipasi, pembayaran] = await Promise.all([
-    getMahasiswaByNrp(nrp),
-    getTimMahasiswa(nrp),
-    query<Partisipasi & { nama_tim: string }>(
-      `select pt.partisipasi_id, pt.tim_id, pt.tahap_id, th.nama_tahap,
-              th.urutan, th.cabang_id, c.kategori, pt.status, t.nama_tim
-         from partisipasi_tahap pt
-         join tahap th on th.tahap_id = pt.tahap_id
-         join cabang_lomba c on c.cabang_id = th.cabang_id
-         join tim t on t.tim_id = pt.tim_id
-        where pt.tim_id in (select tim_id from anggota_tim where nrp = $1)
-        order by pt.tim_id, th.urutan`,
-      [nrp],
-    ),
-    query<{
-      pembayaran_id: number;
-      tim_id: number;
-      jumlah: string;
-      metode: string | null;
-      status: string;
-      tgl_bayar: string;
-    }>(
-      `select pembayaran_id, tim_id, jumlah::text, metode, status, tgl_bayar::text
-         from pembayaran
-        where tim_id in (select tim_id from anggota_tim where nrp = $1)
-        order by tgl_bayar desc`,
-      [nrp],
-    ),
-  ]);
-
-  return { profil, tims, partisipasi, pembayaran };
+  return row?.id_pembayaran ?? null;
 }

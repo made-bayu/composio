@@ -30,6 +30,3 @@ export function waktu(value: string | Date | null | undefined): string {
   }).format(d);
 }
 
-export function isProjectCategory(kategori: string): boolean {
-  return kategori === "hackathon" || kategori === "data_science";
-}

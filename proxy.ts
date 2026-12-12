@@ -4,8 +4,7 @@ import { jwtVerify } from "jose";
 const COOKIE = "composio_session";
 
 const roleHome: Record<string, string> = {
-  mahasiswa: "/peserta",
-  juri: "/juri",
+  peserta: "/peserta",
   panitia: "/panitia",
 };
 
@@ -18,9 +17,9 @@ function secret(): Uint8Array | null {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const guarded = ["/peserta", "/juri", "/panitia"];
-  const needsAuth = guarded.some((p) => pathname === p || pathname.startsWith(p + "/"));
-  if (!needsAuth) return NextResponse.next();
+  const guarded = ["/peserta", "/panitia"];
+  const allowed = guarded.find((p) => pathname === p || pathname.startsWith(p + "/"));
+  if (!allowed) return NextResponse.next();
 
   const key = secret();
   const token = request.cookies.get(COOKIE)?.value;
@@ -35,9 +34,7 @@ export async function proxy(request: NextRequest) {
   try {
     const { payload } = await jwtVerify(token, key);
     const role = String(payload.role ?? "");
-    const allowed = guarded.find((p) => pathname === p || pathname.startsWith(p + "/"));
-
-    if (allowed && `/${role === "mahasiswa" ? "peserta" : role}` !== allowed) {
+    if (`/${role}` !== allowed) {
       const url = request.nextUrl.clone();
       url.pathname = roleHome[role] ?? "/login";
       url.search = "";
@@ -54,5 +51,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/peserta/:path*", "/juri/:path*", "/panitia/:path*"],
+  matcher: ["/peserta/:path*", "/panitia/:path*"],
 };

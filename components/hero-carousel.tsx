@@ -6,18 +6,16 @@ import { useEffect, useRef, useState } from "react";
 import { rupiah } from "@/lib/format";
 import { WindowFrame } from "@/components/window-frame";
 
-export type SlideCabang = {
-  cabang_id: number;
-  nama_cabang: string;
-  kategori: string;
-  tag: "Soal" | "Proyek";
+export type SlideTahap = {
+  id_tahap: number;
+  nama_tahap: string;
+  mode_pelaksanaan: "Online" | "Offline";
   teks: string;
-  biaya_daftar: string;
-  min_anggota: number;
-  maks_anggota: number;
-  kuota_tim: number;
+  biaya_pendaftaran: string;
+  kuota_lolos: number;
+  pendaftar: number;
   terdaftar: number;
-  batas_daftar: string;
+  tanggal_mulai: string;
   gambar: string;
 };
 
@@ -47,7 +45,7 @@ function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
   );
 }
 
-export function HeroCarousel({ items }: { items: SlideCabang[] }) {
+export function HeroCarousel({ items }: { items: SlideTahap[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const startX = useRef<number | null>(null);
@@ -67,16 +65,14 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
 
   if (count === 0) {
     return (
-      <WindowFrame title="composio — cabang lomba">
-        <div className="p-8 text-sm text-pale-sage/70">
-          Belum ada cabang lomba yang dibuka.
-        </div>
+      <WindowFrame title="composio — tahap lomba">
+        <div className="p-8 text-sm text-pale-sage/70">Belum ada tahap lomba yang dibuka.</div>
       </WindowFrame>
     );
   }
 
   return (
-    <WindowFrame title="composio — cabang lomba">
+    <WindowFrame title="composio — tahap lomba">
       <div
         className="overflow-hidden"
         onMouseEnter={() => setPaused(true)}
@@ -105,14 +101,14 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
           {items.map((c, i) => {
             const persen = Math.min(
               100,
-              Math.round((c.terdaftar / Math.max(1, c.kuota_tim)) * 100),
+              Math.round((c.kuota_lolos / Math.max(1, c.pendaftar)) * 100),
             );
             return (
               <div
-                key={c.cabang_id}
+                key={c.id_tahap}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={`${i + 1} dari ${count}: ${c.nama_cabang}`}
+                aria-label={`${i + 1} dari ${count}: ${c.nama_tahap}`}
                 aria-hidden={i !== index}
                 className="flex w-full shrink-0 flex-col md:flex-row"
               >
@@ -120,20 +116,20 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${
-                        c.tag === "Soal"
+                        c.mode_pelaksanaan === "Online"
                           ? "border-mint/30 bg-mint/10 text-mint"
                           : "border-pale-sage/25 bg-pale-sage/10 text-pale-sage"
                       }`}
                     >
-                      {c.tag}
+                      {c.mode_pelaksanaan}
                     </span>
                     <span className="font-mono-data text-[11px] uppercase tracking-wide text-soft-mint/70">
-                      {c.terdaftar} tim terdaftar
+                      {c.terdaftar} peserta terdaftar
                     </span>
                   </div>
 
                   <h3 className="mt-5 font-display text-3xl font-bold leading-[1.05] text-white sm:text-4xl">
-                    {c.nama_cabang}
+                    {c.nama_tahap}
                   </h3>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-pale-sage/80">
                     {c.teks}
@@ -141,9 +137,9 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
 
                   <div className="mt-6">
                     <div className="flex items-center gap-2 text-xs text-soft-mint/80">
-                      <span>Kuota tim</span>
+                      <span>Lolos ke babak berikutnya</span>
                       <span className="font-mono-data text-pale-sage">
-                        {c.terdaftar} / {c.kuota_tim}
+                        {c.kuota_lolos} / {c.pendaftar}
                       </span>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-mint/10">
@@ -157,19 +153,16 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-8">
                     <div className="space-y-0.5 text-xs text-pale-sage/60">
                       <p className="font-mono-data text-pale-sage/90">
-                        {rupiah(c.biaya_daftar)} / tim
+                        {rupiah(c.biaya_pendaftaran)} / peserta
                       </p>
-                      <p>
-                        {c.min_anggota}–{c.maks_anggota} anggota · tutup{" "}
-                        {tanggalSingkat(c.batas_daftar)}
-                      </p>
+                      <p>mulai {tanggalSingkat(c.tanggal_mulai)}</p>
                     </div>
                     <Link
-                      href="/katalog"
+                      href="/tahap"
                       tabIndex={i === index ? 0 : -1}
                       className="inline-flex h-8 shrink-0 items-center rounded-[6px] border border-mint/30 bg-mint/10 px-3 text-[11px] font-semibold text-mint hover:bg-mint/20"
                     >
-                      Lihat cabang →
+                      Lihat tahap →
                     </Link>
                   </div>
                 </div>
@@ -203,10 +196,10 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
         <div className="flex items-center gap-1.5">
           {items.map((c, i) => (
             <button
-              key={c.cabang_id}
+              key={c.id_tahap}
               type="button"
               onClick={() => go(i)}
-              aria-label={`Tampilkan ${c.nama_cabang}`}
+              aria-label={`Tampilkan ${c.nama_tahap}`}
               aria-current={i === index}
               className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${
                 i === index ? "w-5 bg-mint" : "w-1.5 bg-white/20 hover:bg-white/40"
@@ -214,14 +207,14 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
             />
           ))}
         </div>
-        <span className="ml-2 text-[11px] text-pale-sage/45">{count} cabang</span>
+        <span className="ml-2 text-[11px] text-pale-sage/45">{count} tahap</span>
         <span className="ml-auto font-mono-data text-[11px] text-pale-sage/45">
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
         <button
           type="button"
           onClick={() => go(index - 1)}
-          aria-label="Cabang sebelumnya"
+          aria-label="Tahap sebelumnya"
           className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
         >
           <Chevron arah="kiri" />
@@ -229,7 +222,7 @@ export function HeroCarousel({ items }: { items: SlideCabang[] }) {
         <button
           type="button"
           onClick={() => go(index + 1)}
-          aria-label="Cabang berikutnya"
+          aria-label="Tahap berikutnya"
           className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
         >
           <Chevron arah="kanan" />

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s · Composio",
   },
   description:
-    "Platform kompetisi pemrograman: pendaftaran tim, pembayaran, submisi, penilaian juri, dan peringkat.",
+    "Competitive Programming untuk siswa/i SMA: pendaftaran perorangan, pembayaran, dua tahap lomba, dan klasemen otomatis.",
   icons: {
     icon: "/composio-mark.jpg",
     apple: "/composio-mark.jpg",

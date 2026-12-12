@@ -25,7 +25,7 @@ function navClass(active: boolean): string {
 
 export function SiteHeader({ session }: { session: SessionUser | null }) {
   const pathname = usePathname();
-  const diDasbor = /^\/(peserta|juri|panitia)(\/|$)/.test(pathname);
+  const diDasbor = /^\/(peserta|panitia)(\/|$)/.test(pathname);
 
   return (
     <header className="sticky top-0 z-40 border-b border-hunter/50 bg-pine/95 backdrop-blur">
@@ -50,7 +50,7 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
           </span>
         </Link>
 
-        {/* Public navigation only. Dashboard pages have no Beranda/Cabang. */}
+        {/* Public navigation only. Dashboard pages have no Beranda/Tahap. */}
         {diDasbor ? null : (
           <nav aria-label="Navigasi utama" className="flex items-center gap-1">
             <Link
@@ -59,8 +59,8 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
             >
               Beranda
             </Link>
-            <Link href="/katalog" className={navClass(pathname === "/katalog")}>
-              Cabang
+            <Link href="/tahap" className={navClass(pathname === "/tahap")}>
+              Tahap
             </Link>
           </nav>
         )}

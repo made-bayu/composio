@@ -1,123 +1,52 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { dbMessage } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
-import { dbMessage, withTransaction } from "@/lib/db";
+import { daftarTahap, simpanMetodePembayaran } from "@/lib/queries/peserta";
 
-export type FormState = { error?: string; ok?: boolean };
+const METODE = ["transfer", "e-wallet", "virtual-account"];
 
-export async function daftarTimAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const session = await requireRole("mahasiswa");
-  const nrp = session.mahasiswaNrp as string;
+export async function daftarAction(formData: FormData): Promise<void> {
+  const session = await requireRole("peserta");
+  const idTahap = Number(formData.get("id_tahap"));
 
-  const cabangId = Number(formData.get("cabang_id"));
-  const namaTim = String(formData.get("nama_tim") ?? "").trim();
-  const anggota = formData
-    .getAll("anggota")
-    .map((v) => String(v).trim())
-    .filter(Boolean);
-
-  const semua = Array.from(new Set([nrp, ...anggota]));
-
-  if (!cabangId) return { error: "Pilih cabang lomba." };
-  if (namaTim.length < 3) return { error: "Nama tim minimal 3 karakter." };
-  if (semua.length < 2) return { error: "Tambahkan minimal satu anggota lain." };
-
-  try {
-    await withTransaction(async (client) => {
-      const tim = await client.query<{ tim_id: number }>(
-        `insert into tim (cabang_id, ketua_nrp, nama_tim)
-         values ($1, $2, $3) returning tim_id`,
-        [cabangId, nrp, namaTim],
-      );
-      const timId = tim.rows[0].tim_id;
-
-      for (const anggotaNrp of semua) {
-        await client.query(
-          `insert into anggota_tim (tim_id, nrp) values ($1, $2)`,
-          [timId, anggotaNrp],
-        );
-      }
-    });
-  } catch (error) {
-    return { error: dbMessage(error) };
+  if (!session.pesertaId) redirect("/login");
+  if (!idTahap) {
+    redirect("/peserta/daftar?error=" + encodeURIComponent("Pilih tahap terlebih dahulu."));
   }
 
-  revalidatePath("/peserta");
-  redirect("/peserta");
+  let idPendaftaran: number | null = null;
+  try {
+    idPendaftaran = await daftarTahap(session.pesertaId, idTahap);
+  } catch (error) {
+    redirect("/peserta/daftar?error=" + encodeURIComponent(dbMessage(error)));
+  }
+
+  redirect(`/peserta/pembayaran/${idPendaftaran}`);
 }
 
-export async function kirimPembayaranAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const session = await requireRole("mahasiswa");
-  const timId = Number(formData.get("tim_id"));
-  const jumlah = Number(formData.get("jumlah"));
-  const metode = String(formData.get("metode") ?? "transfer");
-  const buktiUrl = String(formData.get("bukti_url") ?? "").trim();
+export async function bayarAction(formData: FormData): Promise<void> {
+  const session = await requireRole("peserta");
+  const idPendaftaran = Number(formData.get("id_pendaftaran"));
+  const metode = String(formData.get("metode") ?? "");
 
-  if (!buktiUrl) return { error: "Tautan bukti pembayaran wajib diisi." };
-  if (!jumlah || jumlah <= 0) return { error: "Nominal tidak valid." };
-
-  try {
-    await withTransaction(async (client) => {
-      const owner = await client.query<{ ok: boolean }>(
-        `select exists (
-           select 1 from anggota_tim where tim_id = $1 and nrp = $2
-         ) as ok`,
-        [timId, session.mahasiswaNrp],
-      );
-      if (!owner.rows[0]?.ok) {
-        throw new Error("Anda bukan anggota tim ini.");
-      }
-      await client.query(
-        `insert into pembayaran (tim_id, jumlah, metode, bukti_url)
-         values ($1, $2, $3, $4)`,
-        [timId, jumlah, metode, buktiUrl],
-      );
-    });
-  } catch (error) {
-    return { error: dbMessage(error) };
-  }
-
-  revalidatePath("/peserta");
-  return { ok: true };
-}
-
-export async function kirimSubmisiAction(
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  await requireRole("mahasiswa");
-  const partisipasiId = Number(formData.get("partisipasi_id"));
-  const bahasaId = Number(formData.get("bahasa_id"));
-  const kodeSoal = String(formData.get("kode_soal") ?? "").trim() || null;
-  const repoUrl = String(formData.get("repo_url") ?? "").trim() || null;
-
-  if (!partisipasiId || !bahasaId) {
-    return { error: "Pilih bahasa pemrograman." };
-  }
-  if (!kodeSoal && !repoUrl) {
-    return { error: "Isi kode soal atau tautan repositori." };
+  if (!session.pesertaId) redirect("/login");
+  if (!idPendaftaran || !METODE.includes(metode)) {
+    redirect(
+      `/peserta/pembayaran/${idPendaftaran}?error=` +
+        encodeURIComponent("Pilih metode pembayaran yang valid."),
+    );
   }
 
   try {
-    await withTransaction(async (client) => {
-      await client.query(
-        `insert into submisi (partisipasi_id, bahasa_id, kode_soal, repo_url)
-         values ($1, $2, $3, $4)`,
-        [partisipasiId, bahasaId, kodeSoal, repoUrl],
-      );
-    });
+    const id = await simpanMetodePembayaran(idPendaftaran, session.pesertaId, metode);
+    if (!id) throw new Error("Tidak ada tagihan Pending untuk pendaftaran ini.");
   } catch (error) {
-    return { error: dbMessage(error) };
+    redirect(
+      `/peserta/pembayaran/${idPendaftaran}?error=` + encodeURIComponent(dbMessage(error)),
+    );
   }
 
-  revalidatePath("/peserta");
-  return { ok: true };
+  redirect(`/peserta/pembayaran/${idPendaftaran}?ok=1`);
 }

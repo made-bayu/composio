@@ -11,8 +11,8 @@ export type SessionUser = {
   loginKey: string;
   role: Role;
   displayName: string;
-  mahasiswaNrp: string | null;
-  juriId: number | null;
+  pesertaId: number | null;
+  panitiaId: number | null;
 };
 
 const COOKIE = "composio_session";
@@ -31,8 +31,8 @@ export async function createSession(user: SessionUser): Promise<void> {
     role: user.role,
     loginKey: user.loginKey,
     displayName: user.displayName,
-    mahasiswaNrp: user.mahasiswaNrp,
-    juriId: user.juriId,
+    pesertaId: user.pesertaId,
+    panitiaId: user.panitiaId,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(user.akunId))
@@ -58,14 +58,14 @@ export async function getSession(): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, secret());
     const role = payload.role as Role;
-    if (!role) return null;
+    if (role !== "peserta" && role !== "panitia") return null;
     return {
       akunId: Number(payload.sub),
       loginKey: String(payload.loginKey ?? ""),
       role,
       displayName: String(payload.displayName ?? ""),
-      mahasiswaNrp: (payload.mahasiswaNrp as string | null) ?? null,
-      juriId: payload.juriId == null ? null : Number(payload.juriId),
+      pesertaId: payload.pesertaId == null ? null : Number(payload.pesertaId),
+      panitiaId: payload.panitiaId == null ? null : Number(payload.panitiaId),
     };
   } catch {
     return null;

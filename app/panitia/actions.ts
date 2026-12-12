@@ -3,213 +3,213 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
-import { dbMessage, queryOne, withTransaction } from "@/lib/db";
+import { dbMessage } from "@/lib/db";
+import {
+  createPeserta,
+  createTahap,
+  deletePeserta,
+  deleteTahap,
+  inputHasil,
+  updatePeserta,
+  updateTahap,
+  verifikasiPembayaran,
+  type PesertaInput,
+  type TahapInput,
+} from "@/lib/queries/panitia";
 
 export type PanitiaState = { error?: string; ok?: string };
 
 const DEFAULT_PASSWORD = "composio123";
 
+function readPeserta(formData: FormData): PesertaInput {
+  return {
+    nama_peserta: String(formData.get("nama_peserta") ?? "").trim(),
+    asal_sekolah: String(formData.get("asal_sekolah") ?? "").trim(),
+    email: String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase(),
+    no_telepon: String(formData.get("no_telepon") ?? "").trim(),
+  };
+}
+
+function readTahap(formData: FormData): TahapInput {
+  return {
+    nama_tahap: String(formData.get("nama_tahap") ?? "").trim(),
+    mode_pelaksanaan: (String(formData.get("mode_pelaksanaan") ?? "Online") === "Offline"
+      ? "Offline"
+      : "Online") as "Online" | "Offline",
+    biaya_pendaftaran: String(formData.get("biaya_pendaftaran") ?? "0").trim() || "0",
+    kuota_lolos: Number(formData.get("kuota_lolos") ?? 0),
+    tanggal_mulai: String(formData.get("tanggal_mulai") ?? "").trim(),
+    tanggal_selesai: String(formData.get("tanggal_selesai") ?? "").trim(),
+  };
+}
+
+/* -------------------------------------------------------------------------
+ * Pembayaran -> stored procedure sp_verifikasi_pembayaran
+ * The trigger trg_pembayaran_sinkron_status then updates pendaftaran.
+ * ---------------------------------------------------------------------- */
 export async function verifikasiAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
-  await requireRole("panitia");
-  const pembayaranId = Number(formData.get("pembayaran_id"));
+  const session = await requireRole("panitia");
+  const idPembayaran = Number(formData.get("id_pembayaran"));
   const status = String(formData.get("status") ?? "");
-  if (!["terverifikasi", "ditolak", "menunggu"].includes(status)) {
-    return { error: "Status tidak valid." };
+
+  if (!session.panitiaId) return { error: "Sesi panitia tidak valid." };
+  if (!["Pending", "Lunas", "Ditolak"].includes(status)) {
+    return { error: "Status verifikasi tidak valid." };
   }
 
   try {
-    await withTransaction(async (client) => {
-      const row = await client.query<{ tim_id: number; cabang_id: number }>(
-        `update pembayaran p
-            set status = $2
-          from tim t
-         where t.tim_id = p.tim_id and p.pembayaran_id = $1
-         returning p.tim_id, t.cabang_id`,
-        [pembayaranId, status],
-      );
-
-      if (!row.rows[0]) throw new Error("Pembayaran tidak ditemukan.");
-
-      if (status === "terverifikasi") {
-        const { tim_id, cabang_id } = row.rows[0];
-        const tahap = await client.query<{ tahap_id: number }>(
-          `select tahap_id from tahap where cabang_id = $1 order by urutan limit 1`,
-          [cabang_id],
-        );
-        if (tahap.rows[0]) {
-          await client.query(
-            `insert into partisipasi_tahap (tim_id, tahap_id)
-             values ($1, $2)
-             on conflict (tim_id, tahap_id) do nothing`,
-            [tim_id, tahap.rows[0].tahap_id],
-          );
-        }
-      }
-    });
+    await verifikasiPembayaran(idPembayaran, session.panitiaId, status as "Pending" | "Lunas" | "Ditolak");
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
+  revalidatePath("/panitia/pembayaran");
   revalidatePath("/panitia");
   return { ok: `Pembayaran ditandai ${status}.` };
 }
 
-export async function statusPartisipasiAction(
+/* -------------------------------------------------------------------------
+ * Hasil / skor. Triggers reject scores for unpaid registrations.
+ * ---------------------------------------------------------------------- */
+export async function inputSkorAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
-  await requireRole("panitia");
-  const partisipasiId = Number(formData.get("partisipasi_id"));
-  const status = String(formData.get("status") ?? "");
-  if (!["berjalan", "lolos", "gugur"].includes(status)) {
-    return { error: "Status tidak valid." };
+  const session = await requireRole("panitia");
+  const idPendaftaran = Number(formData.get("id_pendaftaran"));
+  const skor = Number(formData.get("skor"));
+
+  if (!session.panitiaId) return { error: "Sesi panitia tidak valid." };
+  if (!idPendaftaran) return { error: "Pendaftaran tidak valid." };
+  if (!Number.isFinite(skor) || skor < 0 || skor > 100) {
+    return { error: "Skor harus berada pada rentang 0 sampai 100." };
   }
 
   try {
-    await queryOne(
-      `update partisipasi_tahap set status = $2 where partisipasi_id = $1 returning partisipasi_id`,
-      [partisipasiId, status],
-    );
+    await inputHasil(idPendaftaran, session.panitiaId, skor);
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
+  revalidatePath("/panitia/hasil");
   revalidatePath("/panitia");
-  return { ok: `Status diubah menjadi ${status}.` };
+  return { ok: "Skor tersimpan dan klasemen diperbarui." };
 }
 
-export async function promosikanAction(
+/* -------------------------------------------------------------------------
+ * Master: peserta (also creates the login account in one transaction)
+ * ---------------------------------------------------------------------- */
+export async function simpanPesertaAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
   await requireRole("panitia");
-  const timId = Number(formData.get("tim_id"));
-  const tahapId = Number(formData.get("tahap_id"));
+  const id = Number(formData.get("id_peserta") ?? 0);
+  const input = readPeserta(formData);
+
+  if (!input.nama_peserta || !input.asal_sekolah) {
+    return { error: "Nama peserta dan asal sekolah wajib diisi." };
+  }
+  if (!input.email.includes("@")) {
+    return { error: "Format email tidak valid." };
+  }
+  if (!input.no_telepon) {
+    return { error: "Nomor telepon wajib diisi." };
+  }
 
   try {
-    await withTransaction(async (client) => {
-      const current = await client.query<{ urutan: number; cabang_id: number }>(
-        `select urutan, cabang_id from tahap where tahap_id = $1`,
-        [tahapId],
-      );
-      if (!current.rows[0]) throw new Error("Babak tidak ditemukan.");
-
-      const next = await client.query<{ tahap_id: number }>(
-        `select tahap_id from tahap
-          where cabang_id = $1 and urutan = $2`,
-        [current.rows[0].cabang_id, current.rows[0].urutan + 1],
-      );
-      if (!next.rows[0]) throw new Error("Tidak ada babak berikutnya.");
-
-      await client.query(
-        `insert into partisipasi_tahap (tim_id, tahap_id)
-         values ($1, $2)`,
-        [timId, next.rows[0].tahap_id],
-      );
-    });
+    if (id) {
+      await updatePeserta(id, input);
+    } else {
+      const hash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
+      await createPeserta(input, hash);
+    }
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
-  revalidatePath("/panitia");
-  return { ok: "Tim dimasukkan ke babak berikutnya." };
+  revalidatePath("/panitia/peserta");
+  return {
+    ok: id
+      ? "Data peserta diperbarui."
+      : `Peserta ditambahkan. Kata sandi awal ${DEFAULT_PASSWORD}.`,
+  };
 }
 
-export async function tambahMahasiswaAction(
+export async function hapusPesertaAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
   await requireRole("panitia");
-  const nrp = String(formData.get("nrp") ?? "").trim();
-  const nama = String(formData.get("nama_lengkap") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const noHp = String(formData.get("no_hp") ?? "").trim();
-  const departemenId = Number(formData.get("departemen_id"));
-  const angkatan = Number(formData.get("angkatan"));
-
-  if (nrp.length !== 10) return { error: "NRP harus 10 karakter." };
-  if (!nama || !email || !departemenId) return { error: "Lengkapi data mahasiswa." };
+  const id = Number(formData.get("id_peserta"));
 
   try {
-    const hash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
-    await withTransaction(async (client) => {
-      await client.query(
-        `insert into mahasiswa (nrp, departemen_id, nama_lengkap, email, no_hp, angkatan)
-         values ($1, $2, $3, $4, $5, $6)`,
-        [nrp, departemenId, nama, email, noHp || "-", angkatan || 2024],
-      );
-      await client.query(
-        `insert into akun (login_key, password_hash, mahasiswa_nrp)
-         values ($1::varchar, $2, $1::char(10))`,
-        [nrp, hash],
-      );
-    });
+    await deletePeserta(id);
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
-  revalidatePath("/panitia");
-  return { ok: `Mahasiswa ${nama} ditambahkan. Kata sandi awal ${DEFAULT_PASSWORD}.` };
+  revalidatePath("/panitia/peserta");
+  return { ok: "Peserta dihapus." };
 }
 
-export async function tambahJuriAction(
+/* -------------------------------------------------------------------------
+ * Master: tahap lomba
+ * ---------------------------------------------------------------------- */
+export async function simpanTahapAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
   await requireRole("panitia");
-  const nama = String(formData.get("nama_juri") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const asal = String(formData.get("asal") ?? "dosen");
-  const keahlian = String(formData.get("keahlian") ?? "").trim();
+  const id = Number(formData.get("id_tahap") ?? 0);
+  const input = readTahap(formData);
 
-  if (!nama || !email) return { error: "Lengkapi nama dan email juri." };
+  if (!input.nama_tahap) return { error: "Nama tahap wajib diisi." };
+  if (!input.tanggal_mulai || !input.tanggal_selesai) {
+    return { error: "Tanggal mulai dan selesai wajib diisi." };
+  }
+  if (input.tanggal_selesai < input.tanggal_mulai) {
+    return { error: "Tanggal selesai tidak boleh sebelum tanggal mulai." };
+  }
+  if (!Number.isFinite(input.kuota_lolos) || input.kuota_lolos < 0) {
+    return { error: "Kuota lolos tidak valid." };
+  }
 
   try {
-    const hash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
-    await withTransaction(async (client) => {
-      const juri = await client.query<{ juri_id: number }>(
-        `insert into juri (nama_juri, email, asal, keahlian)
-         values ($1, $2, $3, $4) returning juri_id`,
-        [nama, email, asal, keahlian || null],
-      );
-      await client.query(
-        `insert into akun (login_key, password_hash, juri_id)
-         values ($1, $2, $3)`,
-        [email, hash, juri.rows[0].juri_id],
-      );
-    });
+    if (id) {
+      await updateTahap(id, input);
+    } else {
+      await createTahap(input);
+    }
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
-  revalidatePath("/panitia");
-  return { ok: `Juri ${nama} ditambahkan. Kata sandi awal ${DEFAULT_PASSWORD}.` };
+  revalidatePath("/panitia/tahap");
+  revalidatePath("/tahap");
+  revalidatePath("/");
+  return { ok: id ? "Tahap diperbarui." : "Tahap ditambahkan." };
 }
 
-export async function tambahSponsorAction(
+export async function hapusTahapAction(
   _prev: PanitiaState,
   formData: FormData,
 ): Promise<PanitiaState> {
   await requireRole("panitia");
-  const nama = String(formData.get("nama_perusahaan") ?? "").trim();
-  const bidang = String(formData.get("bidang_industri") ?? "").trim();
-  const email = String(formData.get("kontak_email") ?? "").trim().toLowerCase();
-
-  if (!nama || !email) return { error: "Lengkapi nama dan email sponsor." };
+  const id = Number(formData.get("id_tahap"));
 
   try {
-    await queryOne(
-      `insert into sponsor (nama_perusahaan, bidang_industri, kontak_email)
-       values ($1, $2, $3) returning sponsor_id`,
-      [nama, bidang || null, email],
-    );
+    await deleteTahap(id);
   } catch (error) {
     return { error: dbMessage(error) };
   }
 
-  revalidatePath("/panitia");
-  return { ok: `Sponsor ${nama} ditambahkan.` };
+  revalidatePath("/panitia/tahap");
+  revalidatePath("/tahap");
+  return { ok: "Tahap dihapus." };
 }

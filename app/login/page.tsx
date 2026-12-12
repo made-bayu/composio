@@ -18,22 +18,21 @@ export default async function LoginPage({
         <WindowFrame title="akses" bodyClassName="p-6">
           <h1 className="font-display text-3xl font-bold text-white">Masuk ke Composio</h1>
           <p className="text-sm text-pale-sage/60 mt-2 max-w-md">
-            Mahasiswa masuk dengan NIM, juri dengan email, dan panitia dengan
-            nama pengguna.
+            Peserta masuk dengan email yang terdaftar, panitia dengan nama pengguna.
           </p>
 
           <div className="space-y-3 mt-6">
             <div className="flex items-start gap-3">
-              <Badge tone="success">Mahasiswa</Badge>
-              <p className="text-sm text-pale-sage/60">Masuk dengan NIM untuk mendaftar tim.</p>
-            </div>
-            <div className="flex items-start gap-3">
-              <Badge tone="info">Juri</Badge>
-              <p className="text-sm text-pale-sage/60">Masuk dengan email untuk menilai proyek.</p>
+              <Badge tone="success">Peserta</Badge>
+              <p className="text-sm text-pale-sage/60">
+                Masuk dengan email untuk mendaftar tahap dan membayar biaya pendaftaran.
+              </p>
             </div>
             <div className="flex items-start gap-3">
               <Badge tone="warning">Panitia</Badge>
-              <p className="text-sm text-pale-sage/60">Masuk dengan nama pengguna panitia.</p>
+              <p className="text-sm text-pale-sage/60">
+                Masuk dengan nama pengguna untuk memverifikasi pembayaran dan input skor.
+              </p>
             </div>
           </div>
 
@@ -42,9 +41,7 @@ export default async function LoginPage({
               Akun demo
             </p>
             <p className="text-xs text-pale-sage/60 mt-2 font-mono-data">
-              Mahasiswa · 2210000001
-              <br />
-              Juri · anindya.prameswari@example.com
+              Peserta · anindya.prameswari@example.com
               <br />
               Panitia · panitia1
               <br />
@@ -58,7 +55,7 @@ export default async function LoginPage({
             <input type="hidden" name="next" value={next ?? ""} />
             <div>
               <label htmlFor="login_key" className="block text-sm font-semibold text-mist">
-                NIM, email, atau nama pengguna
+                Email atau nama pengguna
               </label>
               <input
                 id="login_key"
@@ -67,7 +64,7 @@ export default async function LoginPage({
                 autoComplete="username"
                 required
                 className="field mt-1 font-mono-data"
-                placeholder="2210000001"
+                placeholder="nama@example.com"
               />
             </div>
             <div>
@@ -100,9 +97,12 @@ export default async function LoginPage({
           </form>
 
           <p className="text-xs text-pale-sage/60 mt-4">
-            Belum punya akun? Hubungi panitia untuk mendapatkan akun.
+            Belum punya akun? Hubungi panitia untuk mendapatkan akun peserta.
           </p>
-          <Link href="/" className="text-xs font-semibold text-mint hover:text-pale-sage mt-2 inline-block">
+          <Link
+            href="/"
+            className="text-xs font-semibold text-mint hover:text-pale-sage mt-2 inline-block"
+          >
             ← Kembali ke beranda
           </Link>
         </WindowFrame>

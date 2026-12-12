@@ -78,3 +78,6 @@ supabase/.temp/
 
 # Secrets
 .secrets/
+
+# Local backups and smoke-test artifacts
+.backup/

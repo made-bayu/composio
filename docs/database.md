@@ -1,6 +1,14 @@
 # Composio database
 
-PostgreSQL via Supabase. 16 competition-domain tables plus `akun` for authentication.
+PostgreSQL via Supabase. Six domain entities plus one authentication support
+table, matching the final project specification.
+
+```
+peserta ──< pendaftaran >── tahap_lomba
+                 │  │
+                 │  └──< pembayaran >── panitia
+                 └──1:1── hasil ──────> panitia
+```
 
 ## Local
 
@@ -10,62 +18,83 @@ npx supabase db reset
 npx supabase status
 ```
 
-Studio: http://127.0.0.1:54323  
-API: http://127.0.0.1:54321  
+Studio: http://127.0.0.1:54323
+API: http://127.0.0.1:54321
 Postgres: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
 
 ## Migrations
 
 | File | Contents |
 |---|---|
-| `20261206000100_init_schema.sql` | 16 domain tables, keys, checks |
-| `20261206000200_akun.sql` | `akun`, actor FKs, unique `login_key` |
-| `20261206000300_triggers.sql` | BR-07, BR-08, BR-09, BR-11, BR-13, BR-18, BR-21 |
-| `20261206000400_views.sql` | quota, rankings, reports |
-| `20261206000500_rls.sql` | deny anon/authenticated; server uses service role |
-| `20261208000100_strict_3nf_anggota_tim.sql` | `anggota_tim` strict 3NF, BR-06 trigger, documented trigger/view names |
+| `20261212000100_spec_reset.sql` | Drops the legacy 16-table model, its views, and trigger functions |
+| `20261212000200_spec_schema.sql` | 6 domain tables + `akun`, PK/FK, CHECK, UNIQUE, DEFAULT, RLS |
+| `20261212000300_spec_views.sql` | `v_klasemen`, `v_laporan_keuangan`, `v_tahap_ringkas` |
+| `20261212000400_spec_routines.sql` | 2 functions, 2 procedures, 2 triggers |
+| `20261212000500_spec_seed.sql` | 10 peserta, 2 tahap, 3 panitia, 16 pendaftaran, 16 pembayaran, 12 hasil, 13 akun |
 
-`anggota_tim` holds only `(tim_id, nrp)`. A member's branch is read from
-`tim.cabang_id`; BR-06 is enforced by `trg_anggota_satu_tim_per_cabang`.
+The superseded 16-table migrations live in `.backup/migrations-legacy/` and are
+**not** replayed. They are kept only as a historical reference.
+
+## Tables
+
+| Table | Purpose |
+|---|---|
+| `peserta` | Individual SMA student. `email` UNIQUE, format CHECK via `position` |
+| `tahap_lomba` | Stage (Penyisihan Online / Final Offline); holds `biaya_pendaftaran` and `kuota_lolos` |
+| `panitia` | Committee member who verifies payments and inputs scores |
+| `pendaftaran` | M:N bridge peserta × tahap. `UNIQUE (id_peserta, id_tahap)` blocks duplicates |
+| `pembayaran` | One row per registration; `status_verifikasi` ∈ Pending / Lunas / Ditolak |
+| `hasil` | 1:1 with `pendaftaran` (`UNIQUE id_pendaftaran`), `skor` CHECK 0–100 |
+| `akun` | Login credentials. Exactly one of `peserta_id` / `panitia_id` is set |
+
+`peringkat` is **not stored** — it is derived by `v_klasemen`, keeping the schema
+in 3NF. There is no revenue column either; revenue is aggregated from
+`pembayaran`.
 
 ## Views
 
 | View | Purpose |
 |---|---|
-| `v_sisa_kuota` | F-18 remaining quota |
-| `v_peringkat_soal` | F-14 ranking for CP/CTF |
-| `v_peringkat_juri` | F-14 ranking for Hackathon/Data Science |
-| `v_tim_terdaftar` | BR-10 team registration status |
-| `v_pemasukan_edisi` | F-15 registration + sponsor revenue |
-| `v_peserta_per_departemen` | F-16 participants and teams per department |
-| `v_statistik_submisi` | F-17 submissions per language and verdict |
+| `v_klasemen` | Per-stage standings via `DENSE_RANK() OVER (PARTITION BY id_tahap ORDER BY skor DESC, waktu_input)` |
+| `v_laporan_keuangan` | Revenue per stage: registrants, Lunas/Pending/Ditolak counts, omzet, potential omzet, average payment |
+| `v_tahap_ringkas` | Stage summary for `/tahap` and the Beranda carousel |
+
+## Functions, procedures, triggers
+
+| Object | Kind | Behaviour |
+|---|---|---|
+| `fn_status_lunas(int)` | function | TRUE when the registration has a Lunas payment |
+| `fn_total_pendapatan_tahap(int)` | function | Verified revenue of one stage |
+| `sp_daftar_tahap(peserta, tahap, OUT id)` | procedure | Creates registration + Pending invoice; rejects duplicates, closed windows, and participants outside the previous stage's `kuota_lolos` |
+| `sp_verifikasi_pembayaran(id, panitia, status)` | procedure | Updates payment status and records the verifier |
+| `trg_pembayaran_sinkron_status` | trigger | Lunas → `Terdaftar`, Ditolak → `Ditolak`, Pending → `Menunggu Pembayaran` |
+| `trg_hasil_validasi` | trigger | Rejects score input unless the registration is Lunas **and** Terdaftar |
 
 ## Accounts
 
-`login_key` is the public identifier:
-
-| Role | `login_key` |
-|---|---|
-| Mahasiswa | NRP |
-| Juri | email (lowercase) |
-| Panitia | handle |
-
-Role is derived, not stored:
+`login_key` is the public identifier: peserta use their email (lowercase),
+panitia use handles `panitia1` / `panitia2` / `panitia3`. Role is derived, not
+stored:
 
 ```sql
-case
-  when mahasiswa_nrp is not null then 'mahasiswa'
-  when juri_id is not null then 'juri'
-  else 'panitia'
-end
+case when peserta_id is not null then 'peserta' else 'panitia' end
 ```
 
 Demo password: `composio123`.
 
-## Verify
+## Verification
 
 ```powershell
-docker exec -i supabase_db_fp_sbd_composio psql -U postgres -d postgres -c "select * from v_sisa_kuota;"
-docker exec -i supabase_db_fp_sbd_composio psql -U postgres -d postgres -c "select * from v_peringkat_soal;"
-docker exec -i supabase_db_fp_sbd_composio psql -U postgres -d postgres -c "select * from v_peringkat_juri;"
+node .backup\health.cjs    # tables, views, routines, counts
+node .backup\health2.cjs   # UI queries + every constraint
+node .backup\health3.cjs   # procedures, triggers, COMMIT/ROLLBACK, FK rules
 ```
+
+All three scripts read `DATABASE_URL` from `.env.local` and roll back every
+mutation, so demo data is never altered.
+
+## Not applied
+
+The legacy SQL-change notes (`composio_sql_changes.md`) and the report delta
+(`composio_report_mods.md`) still describe the old 17-table model. Treat them as
+superseded when writing BAB 3 and BAB 4.

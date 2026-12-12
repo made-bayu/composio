@@ -11,7 +11,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   const next = String(formData.get("next") ?? "");
 
   if (!loginKey || !password) {
-    redirect("/login?error=" + encodeURIComponent("Isi NIM/email dan kata sandi."));
+    redirect("/login?error=" + encodeURIComponent("Isi email atau nama pengguna dan kata sandi."));
   }
 
   const akun = await findAkun(loginKey);
@@ -28,11 +28,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirect("/login?error=" + encodeURIComponent("Akun tidak aktif."));
   }
 
-  const role: Role = akun.mahasiswa_nrp
-    ? "mahasiswa"
-    : akun.juri_id
-      ? "juri"
-      : "panitia";
+  const role: Role = akun.peserta_id ? "peserta" : "panitia";
 
   await touchLogin(akun.akun_id);
   await createSession({
@@ -40,8 +36,8 @@ export async function loginAction(formData: FormData): Promise<void> {
     loginKey: akun.login_key,
     role,
     displayName: akun.display_name,
-    mahasiswaNrp: akun.mahasiswa_nrp,
-    juriId: akun.juri_id,
+    pesertaId: akun.peserta_id,
+    panitiaId: akun.panitia_id,
   });
 
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "";

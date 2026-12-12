@@ -1,17 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth";
+import { PanitiaNav } from "@/components/panitia-nav";
 import { WindowFrame } from "@/components/window-frame";
 
-const nav = [
-  { href: "/panitia", label: "Ringkasan & Laporan" },
-  { href: "/panitia/tim", label: "Tim & Verifikasi" },
-  { href: "/panitia/babak", label: "Manajemen Babak" },
-  { href: "/panitia/master", label: "Data Master" },
-];
+export const dynamic = "force-dynamic";
 
 export default async function PanitiaLayout({ children }: { children: ReactNode }) {
-  await requireRole("panitia");
+  const session = await requireRole("panitia");
 
   return (
     <div className="relative min-h-[70vh] bg-pine text-mist">
@@ -21,25 +17,26 @@ export default async function PanitiaLayout({ children }: { children: ReactNode 
       />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <aside className="lg:col-span-3">
-          <div className="lg:sticky lg:top-20">
+          <div className="lg:sticky lg:top-20 space-y-4">
             <WindowFrame title="panel-panitia">
               <div className="px-4 py-3 border-b border-hunter/40">
                 <p className="font-display font-bold text-white text-base">
                   Panel Panitia
                 </p>
-                <p className="text-xs text-soft-mint/70">Composio</p>
+                <p className="text-xs text-soft-mint/70">{session.displayName}</p>
               </div>
-              <nav className="space-y-1 p-2">
-                {nav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="block px-3 py-2.5 rounded-ui text-sm font-semibold text-pale-sage/70 hover:bg-white/5 hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
+              <PanitiaNav />
+            </WindowFrame>
+
+            <WindowFrame title="publik">
+              <div className="p-2">
+                <Link
+                  href="/tahap"
+                  className="block rounded-ui px-3 py-2.5 text-sm font-semibold text-pale-sage/70 hover:bg-white/5 hover:text-white"
+                >
+                  Lihat halaman tahap
+                </Link>
+              </div>
             </WindowFrame>
           </div>
         </aside>
