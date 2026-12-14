@@ -16,7 +16,7 @@ export default async function PanitiaPembayaranPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Verifikasi Pembayaran"
-        subtitle="Aksi memanggil stored procedure sp_verifikasi_pembayaran; trigger memperbarui status pendaftaran otomatis."
+        subtitle="Setujui atau tolak bukti pembayaran peserta."
       />
 
       <WindowFrame title="antrean" bodyClassName="p-5 sm:p-6">

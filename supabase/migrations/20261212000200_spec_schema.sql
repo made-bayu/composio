@@ -14,11 +14,15 @@ create table peserta (
   asal_sekolah   varchar(120) not null,
   email          varchar(120) not null,
   no_telepon     varchar(20)  not null,
+  username_tlx   varchar(30)  not null,
   tanggal_daftar timestamptz  not null default now(),
   constraint peserta_email_uq unique (email),
-  constraint peserta_email_format check (position('@' in email) > 1)
+  constraint peserta_email_format check (position('@' in email) > 1),
+  constraint peserta_tlx_uq unique (username_tlx),
+  constraint peserta_tlx_format check (username_tlx ~ '^[a-z0-9][a-z0-9._]{2,29}$')
 );
 comment on table peserta is 'Siswa/i SMA yang mendaftar sebagai peserta perorangan.';
+comment on column peserta.username_tlx is 'Username akun TLX (tlx.toki.id); lomba dikerjakan di TLX sehingga satu username hanya boleh dipakai satu peserta.';
 
 -- ---------------------------------------------------------------------------
 -- 2. TAHAP_LOMBA
@@ -150,6 +154,10 @@ comment on table akun is 'Kredensial login; tepat satu dari peserta_id / panitia
 
 -- ---------------------------------------------------------------------------
 -- RLS: the browser never talks to PostgREST; only the Next.js server uses SQL.
+--
+-- `anon` and `authenticated` are Supabase-managed roles. On a plain PostgreSQL
+-- instance they do not exist, so the revoke is skipped rather than aborting the
+-- whole migration. Behaviour on Supabase is unchanged.
 -- ---------------------------------------------------------------------------
 alter table peserta      enable row level security;
 alter table tahap_lomba  enable row level security;
@@ -159,7 +167,16 @@ alter table pembayaran   enable row level security;
 alter table hasil        enable row level security;
 alter table akun         enable row level security;
 
-revoke all on all tables in schema public from anon, authenticated;
-revoke all on all sequences in schema public from anon, authenticated;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon')
+     and exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on all tables    in schema public from anon, authenticated;
+    revoke all on all sequences in schema public from anon, authenticated;
+  else
+    raise notice 'Supabase roles anon/authenticated absent; skipping REVOKE.';
+  end if;
+end
+$$;
 
 commit;

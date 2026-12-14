@@ -28,7 +28,7 @@ export default async function PanitiaHasilPage({
     <div className="space-y-6">
       <SectionTitle
         title="Hasil & Klasemen"
-        subtitle="Input skor hanya diterima basis data untuk pendaftaran berstatus Lunas + Terdaftar."
+        subtitle="Skor hanya bisa diinput untuk peserta yang sudah lunas dan terdaftar."
       />
 
       <WindowFrame title="pilih-tahap" bodyClassName="p-5">
@@ -97,7 +97,7 @@ export default async function PanitiaHasilPage({
       <WindowFrame title="klasemen" bodyClassName="p-5">
         <SectionTitle
           title={`Klasemen · ${tahapAktif?.nama_tahap ?? "-"}`}
-          subtitle="Sumber: view v_klasemen dengan DENSE_RANK() OVER (PARTITION BY id_tahap)."
+          subtitle="Peringkat dihitung ulang setiap kali skor berubah."
         />
         {klasemen.length === 0 ? (
           <Empty>Belum ada skor.</Empty>
@@ -109,6 +109,7 @@ export default async function PanitiaHasilPage({
                   <th className="py-2">#</th>
                   <th className="py-2">Peserta</th>
                   <th className="py-2">Sekolah</th>
+                  <th className="py-2">TLX</th>
                   <th className="py-2 text-right">Skor</th>
                   <th className="py-2">Status lolos</th>
                 </tr>
@@ -121,6 +122,7 @@ export default async function PanitiaHasilPage({
                       <td className="py-2 font-mono-data text-soft-mint">{k.peringkat}</td>
                       <td className="py-2 text-mist">{k.nama_peserta}</td>
                       <td className="py-2 text-pale-sage/60">{k.asal_sekolah}</td>
+                      <td className="py-2 font-mono-data text-xs text-mint/80">{k.username_tlx}</td>
                       <td className="py-2 text-right font-mono-data text-mist">{k.skor}</td>
                       <td className="py-2">
                         <Badge tone={lolos ? "success" : "neutral"}>

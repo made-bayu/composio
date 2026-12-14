@@ -113,6 +113,7 @@ export type PesertaNilai = {
   asal_sekolah: string;
   email: string;
   no_telepon: string;
+  username_tlx: string;
 };
 
 export function PesertaForm({
@@ -154,6 +155,13 @@ export function PesertaForm({
         placeholder="0812xxxxxxxx"
         required
         defaultValue={nilai?.no_telepon}
+        className="field font-mono-data"
+      />
+      <input
+        name="username_tlx"
+        placeholder="username TLX (tlx.toki.id)"
+        required
+        defaultValue={nilai?.username_tlx}
         className="field font-mono-data"
       />
       <div className="sm:col-span-2">

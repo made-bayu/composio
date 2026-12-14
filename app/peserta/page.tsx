@@ -43,6 +43,10 @@ export default async function PesertaPage() {
                 <p className="mt-1 text-sm text-pale-sage/60">
                   {profil?.asal_sekolah} · {profil?.email}
                 </p>
+                <p className="mt-1 text-xs text-mint/70">
+                  Username TLX:{" "}
+                  <span className="font-mono-data">{profil?.username_tlx ?? "—"}</span>
+                </p>
               </div>
               <Link
                 href="/peserta/daftar"

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, SectionTitle, Stat } from "@/components/ui";
+import { SectionTitle, Stat } from "@/components/ui";
 import { WindowFrame } from "@/components/window-frame";
 import { rupiah } from "@/lib/format";
 import { getKlasemen, getLaporan, getRingkasanPanitia } from "@/lib/queries/panitia";
@@ -110,7 +110,7 @@ export default async function PanitiaRingkasanPage() {
         <WindowFrame key={t.id_tahap} title={`klasemen · ${t.nama_tahap}`} bodyClassName="p-5">
           <SectionTitle
             title={`Klasemen ${t.nama_tahap}`}
-            subtitle="Peringkat dihitung dinamis dengan DENSE_RANK(). Peringkat menentukan kelolosan ke tahap berikutnya."
+            subtitle="Peringkat peserta pada tahap ini; menentukan kelolosan ke babak berikutnya."
           />
           {t.baris.length === 0 ? (
             <p className="text-sm text-pale-sage/50">Belum ada skor diinput.</p>
@@ -141,11 +141,6 @@ export default async function PanitiaRingkasanPage() {
         </WindowFrame>
       ))}
 
-      <div className="flex flex-wrap gap-2">
-        <Badge tone="info">ppl · PostgreSQL / Supabase</Badge>
-        <Badge tone="neutral">6 entitas · 3NF</Badge>
-        <Badge tone="success">2 tahap lomba</Badge>
-      </div>
     </div>
   );
 }

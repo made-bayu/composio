@@ -23,17 +23,18 @@ export default async function PanitiaPesertaPage() {
       </WindowFrame>
 
       <WindowFrame title="daftar-peserta" bodyClassName="p-5">
-        <SectionTitle title={`Peserta (${rows.length})`} subtitle="Query LEFT JOIN ke pendaftaran, pembayaran, dan akun." />
+        <SectionTitle title={`Peserta (${rows.length})`} subtitle="Data peserta beserta keikutsertaannya." />
         {rows.length === 0 ? (
           <Empty>Belum ada peserta.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[860px] text-sm">
               <thead>
                 <tr className="border-b border-hunter/50 text-left text-xs text-pale-sage/50">
                   <th className="py-2">Nama</th>
                   <th className="py-2">Sekolah</th>
                   <th className="py-2">Email / login</th>
+                  <th className="py-2">TLX</th>
                   <th className="py-2">Telepon</th>
                   <th className="py-2">Daftar</th>
                   <th className="py-2 text-right">Pendaftaran</th>
@@ -48,6 +49,9 @@ export default async function PanitiaPesertaPage() {
                     <td className="py-2 text-pale-sage/60">{p.asal_sekolah}</td>
                     <td className="py-2 font-mono-data text-xs text-pale-sage/60">
                       {p.login_key ?? p.email}
+                    </td>
+                    <td className="py-2 font-mono-data text-xs text-mint/80">
+                      {p.username_tlx}
                     </td>
                     <td className="py-2 font-mono-data text-xs text-pale-sage/60">
                       {p.no_telepon}

@@ -18,7 +18,7 @@ export function PageShell({
   className?: string;
 }) {
   return (
-    <div className={`relative min-h-[70vh] bg-pine text-mist ${className}`}>
+    <div className={`relative flex-1 bg-pine text-mist ${className}`}>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-grid-tiles opacity-60"

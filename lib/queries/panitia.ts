@@ -42,6 +42,7 @@ export type PesertaRow = {
   asal_sekolah: string;
   email: string;
   no_telepon: string;
+  username_tlx: string;
   tanggal_daftar: string;
   jumlah_pendaftaran: number;
   total_lunas: string;
@@ -79,6 +80,7 @@ export type KlasemenRow = {
   id_peserta: number;
   nama_peserta: string;
   asal_sekolah: string;
+  username_tlx: string;
   skor: string;
   peringkat: number;
 };
@@ -178,6 +180,7 @@ export async function verifikasiPembayaran(
 export async function listPeserta(): Promise<PesertaRow[]> {
   return query<PesertaRow>(
     `select ps.id_peserta, ps.nama_peserta, ps.asal_sekolah, ps.email, ps.no_telepon,
+            ps.username_tlx,
             ps.tanggal_daftar::text,
             count(pd.id_pendaftaran)::int as jumlah_pendaftaran,
             coalesce(sum(p.jumlah_bayar) filter (where p.status_verifikasi = 'Lunas'), 0)::text as total_lunas,
@@ -193,7 +196,7 @@ export async function listPeserta(): Promise<PesertaRow[]> {
        ) p on true
        left join akun a on a.peserta_id = ps.id_peserta
       group by ps.id_peserta, ps.nama_peserta, ps.asal_sekolah, ps.email, ps.no_telepon,
-               ps.tanggal_daftar, a.login_key
+               ps.username_tlx, ps.tanggal_daftar, a.login_key
       order by ps.nama_peserta`,
   );
 }
@@ -203,6 +206,7 @@ export type PesertaInput = {
   asal_sekolah: string;
   email: string;
   no_telepon: string;
+  username_tlx: string;
 };
 
 export async function createPeserta(
@@ -213,10 +217,16 @@ export async function createPeserta(
   try {
     await client.query("begin");
     const res = await client.query<{ id_peserta: number }>(
-      `insert into peserta (nama_peserta, asal_sekolah, email, no_telepon)
-       values ($1, $2, $3, $4)
+      `insert into peserta (nama_peserta, asal_sekolah, email, no_telepon, username_tlx)
+       values ($1, $2, $3, $4, $5)
        returning id_peserta`,
-      [input.nama_peserta, input.asal_sekolah, input.email, input.no_telepon],
+      [
+        input.nama_peserta,
+        input.asal_sekolah,
+        input.email,
+        input.no_telepon,
+        input.username_tlx,
+      ],
     );
     const id = res.rows[0].id_peserta;
     await client.query(
@@ -240,10 +250,18 @@ export async function updatePeserta(id: number, input: PesertaInput): Promise<vo
     await client.query("begin");
     const res = await client.query(
       `update peserta
-          set nama_peserta = $2, asal_sekolah = $3, email = $4, no_telepon = $5
+          set nama_peserta = $2, asal_sekolah = $3, email = $4, no_telepon = $5,
+              username_tlx = $6
         where id_peserta = $1
         returning email`,
-      [id, input.nama_peserta, input.asal_sekolah, input.email, input.no_telepon],
+      [
+        id,
+        input.nama_peserta,
+        input.asal_sekolah,
+        input.email,
+        input.no_telepon,
+        input.username_tlx,
+      ],
     );
     if (!res.rowCount) throw new Error("Peserta tidak ditemukan.");
     await client.query(`update akun set login_key = lower($2) where peserta_id = $1`, [
@@ -330,7 +348,7 @@ export async function getKlasemen(idTahap?: number): Promise<KlasemenRow[]> {
   const where = idTahap ? "where id_tahap = $1" : "";
   if (idTahap) params.push(idTahap);
   return query<KlasemenRow>(
-    `select id_tahap, nama_tahap, id_peserta, nama_peserta, asal_sekolah,
+    `select id_tahap, nama_tahap, id_peserta, nama_peserta, asal_sekolah, username_tlx,
             skor::text, peringkat::int
        from v_klasemen
       ${where}

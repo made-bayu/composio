@@ -67,7 +67,7 @@ export default async function PanitiaPendaftaranPage({
       <WindowFrame title="daftar-pendaftaran" bodyClassName="p-5">
         <SectionTitle
           title={`Hasil (${rows.length})`}
-          subtitle="Query JOIN: pendaftaran + peserta + tahap_lomba + pembayaran + hasil + v_klasemen."
+          subtitle="Skor dan peringkat peserta pada tahap yang dipilih."
         />
         {rows.length === 0 ? (
           <Empty>Tidak ada pendaftaran pada filter ini.</Empty>

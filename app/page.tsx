@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GAMBAR_TAHAP, getStatistikBeranda, getTahapPublik } from "@/lib/queries/public";
-import { rupiah } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { WindowFrame } from "@/components/window-frame";
 
@@ -14,28 +13,38 @@ const TEKS_TAHAP: Record<string, string> = {
     "Peserta terbaik dari penyisihan bertanding langsung di lokasi. Kuota lolos tiap babak ditetapkan panitia dan dihitung otomatis dari klasemen.",
 };
 
-type IkonLangkah = "akun" | "daftar" | "bayar" | "tanding";
+type IkonLangkah = "akun" | "dokumen" | "tanding" | "tunggu" | "bayar" | "piala";
 
 const LANGKAH: { judul: string; teks: string; ikon: IkonLangkah }[] = [
   {
-    judul: "Terima akun",
-    teks: "Panitia membuatkan akun peserta. Masuk dengan email yang terdaftar di sekolahmu.",
+    judul: "Daftar dan bikin akun",
+    teks: "Isi data peserta, lalu masuk dengan email yang kamu daftarkan.",
     ikon: "akun",
   },
   {
-    judul: "Daftar tahap",
-    teks: "Pilih Penyisihan Online atau Final Offline (bila sudah lolos). Satu tahap hanya bisa didaftar sekali.",
-    ikon: "daftar",
+    judul: "Masukkan dokumen dan username TLX",
+    teks: "Lengkapi dokumen yang diminta dan catat username TLX-mu. Satu username untuk satu peserta.",
+    ikon: "dokumen",
   },
   {
-    judul: "Bayar & verifikasi",
-    teks: "Bayar biaya tahap melalui transfer, e-wallet, atau virtual account. Panitia memverifikasi pembayaranmu.",
+    judul: "Bertanding di babak penyisihan",
+    teks: "Kerjakan soal Penyisihan Online di TLX sesuai jadwal. Skor masuk klasemen otomatis.",
+    ikon: "tanding",
+  },
+  {
+    judul: "Menunggu pengumuman final",
+    teks: "Panitia menetapkan peringkat dan kuota lolos. Status kelolosanmu muncul di dasbor.",
+    ikon: "tunggu",
+  },
+  {
+    judul: "Bayar dan daftar ulang final",
+    teks: "Peserta yang lolos membayar biaya babak final lalu mendaftar ulang lewat dasbor.",
     ikon: "bayar",
   },
   {
-    judul: "Bertanding & skor",
-    teks: "Ikuti babak sesuai jadwal. Skor diinput panitia dan langsung tampil di klasemen.",
-    ikon: "tanding",
+    judul: "Bertanding di final",
+    teks: "Bagi yang lolos, babak final digelar offline. Juara diumumkan dari klasemen akhir.",
+    ikon: "piala",
   },
 ];
 
@@ -49,6 +58,11 @@ const FAQ: { tanya: string; jawab: string }[] = [
     tanya: "Berapa tahap yang harus diikuti?",
     jawab:
       "Dua tahap: Penyisihan Online lalu Final Offline. Final hanya terbuka bagi peserta yang peringkatnya masuk kuota lolos penyisihan.",
+  },
+  {
+    tanya: "Di mana soal dikerjakan?",
+    jawab:
+      "Di TLX (tlx.toki.id). Karena itu setiap peserta wajib punya akun TLX; username-nya dicatat panitia saat mendaftar agar submisimu bisa dicocokkan.",
   },
   {
     tanya: "Bagaimana pembayaran diverifikasi?",
@@ -72,10 +86,26 @@ function StepIcon({ kind }: { kind: IkonLangkah }) {
         <path d="M15 10h4M15 13.5h4" />
       </>
     ),
-    daftar: (
+    dokumen: (
       <>
-        <path d="M7 3h10a1 1 0 0 1 1 1v16l-6-3-6 3V4a1 1 0 0 1 1-1Z" />
-        <path d="M9.5 8h5M9.5 11.5h5" />
+        <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7Z" />
+        <path d="M14 3v4h4" />
+        <path d="M9 12h6M9 16h6" />
+      </>
+    ),
+    tunggu: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 7.5v4.7l3 1.8" />
+      </>
+    ),
+    piala: (
+      <>
+        <path d="M7.5 4h9v3.5a4.5 4.5 0 0 1-9 0Z" />
+        <path d="M7.5 5H4.5v1a3 3 0 0 0 3 3M16.5 5h3v1a3 3 0 0 1-3 3" />
+        <path d="M12 12v4" />
+        <path d="M9 20h6" />
+        <path d="M10 16h4l.6 4H9.4Z" />
       </>
     ),
     bayar: (
@@ -124,15 +154,21 @@ export default async function HomePage() {
   const [tahap, stat] = await Promise.all([getTahapPublik(), getStatistikBeranda()]);
 
   return (
-    <div className="relative bg-pine text-mist">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid-tiles opacity-60" />
+    <div className="relative isolate bg-pine text-mist">
+      {/*
+        Background layer. `-z-10` inside the `isolate` stacking context keeps it
+        painted behind the content wrapper but still above the page background.
+        Without the negative z-index the wrapper (a later, positioned sibling)
+        covers the grid completely — verified with elementFromPoint: 90/90 probe
+        points hit the wrapper and none hit the grid.
+      */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-grid-tiles opacity-60"
+      />
 
       <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
         <div className="max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-ui border border-hunter/60 bg-white/[0.04] px-3 py-1 text-xs text-pale-sage/80">
-            <span className="h-2 w-2 rounded-full bg-mint" />
-            Kompetisi pemrograman · {tahap.length} tahap lomba
-          </span>
           <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
             Compete. Compose. Commit.
           </h1>
@@ -146,12 +182,6 @@ export default async function HomePage() {
               className="rounded-ui bg-emerald-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-mint"
             >
               Masuk ke Dasbor
-            </Link>
-            <Link
-              href="/tahap"
-              className="rounded-ui border border-hunter/60 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-mist hover:bg-white/[0.08]"
-            >
-              Lihat Tahap
             </Link>
           </div>
         </div>
@@ -180,7 +210,7 @@ export default async function HomePage() {
                 <div>
                   <h2 className="font-display text-xl font-bold text-white">Cara Mengikuti</h2>
                   <p className="mt-1 text-sm text-pale-sage/60">
-                    Empat langkah dari akun sampai klasemen.
+                    Enam langkah dari pendaftaran sampai babak final.
                   </p>
                 </div>
                 <Link
@@ -191,7 +221,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {LANGKAH.map((l, i) => (
                   <div
                     key={l.judul}
@@ -207,48 +237,6 @@ export default async function HomePage() {
                     </div>
                     <h3 className="mt-3 text-sm font-semibold text-mist">{l.judul}</h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-pale-sage/60">{l.teks}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </WindowFrame>
-
-          <WindowFrame title="format-lomba">
-            <div className="p-5 sm:p-6">
-              <div className="mb-4">
-                <h2 className="font-display text-xl font-bold text-white">Format Lomba</h2>
-                <p className="mt-1 text-sm text-pale-sage/60">
-                  Setiap tahap punya biaya pendaftaran dan kuota lolos sendiri.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {tahap.map((t) => (
-                  <div key={t.id_tahap} className="rounded-md border border-hunter/40 bg-white/[0.02] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-mist">{t.nama_tahap}</h3>
-                      <span className="rounded-[4px] border border-hunter/50 px-2 py-0.5 text-[10px] font-semibold uppercase text-soft-mint/70">
-                        {t.mode_pelaksanaan}
-                      </span>
-                    </div>
-                    <dl className="mt-3 space-y-1.5 text-xs text-pale-sage/60">
-                      <div className="flex justify-between gap-3">
-                        <dt>Biaya</dt>
-                        <dd className="font-mono-data text-pale-sage/90">
-                          {rupiah(t.biaya_pendaftaran)}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt>Kuota lolos</dt>
-                        <dd className="font-mono-data text-pale-sage/90">{t.kuota_lolos} peserta</dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt>Pendaftar</dt>
-                        <dd className="font-mono-data text-pale-sage/90">
-                          {t.jumlah_terdaftar} terdaftar
-                        </dd>
-                      </div>
-                    </dl>
                   </div>
                 ))}
               </div>
@@ -285,18 +273,22 @@ export default async function HomePage() {
             </div>
           </WindowFrame>
 
-          <WindowFrame title="ringkasan">
+          <WindowFrame title="peserta">
             <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3 sm:p-6">
-              <StatTile label="Total peserta" value={stat.jumlah_peserta} hint="Akun peserta terdaftar" />
               <StatTile
-                label="Total pendaftaran"
-                value={stat.jumlah_pendaftaran}
-                hint="Lintas dua tahap"
+                label="Peserta terdaftar"
+                value={stat.jumlah_peserta}
+                hint="Siswa/i SMA dari berbagai sekolah"
               />
               <StatTile
-                label="Omzet terverifikasi"
-                value={rupiah(stat.omzet_lunas)}
-                hint="Pembayaran berstatus Lunas"
+                label="Sekolah peserta"
+                value={stat.jumlah_sekolah}
+                hint="Asal sekolah yang terwakili"
+              />
+              <StatTile
+                label="Peserta final"
+                value={stat.jumlah_finalis}
+                hint="Lolos ke babak Final Offline"
               />
             </div>
           </WindowFrame>

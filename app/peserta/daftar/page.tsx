@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { rupiah, tanggal } from "@/lib/format";
 import { getTahapPilihan } from "@/lib/queries/peserta";
 import { daftarAction } from "../actions";
+import { KembaliKeDasbor } from "./exit-guard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Daftar Tahap" };
@@ -21,6 +22,7 @@ export default async function DaftarPage({
 
   const tahap = await getTahapPilihan(session.pesertaId);
   const tersedia = tahap.filter((t) => !t.sudah_terdaftar && t.dibuka && t.memenuhi_syarat);
+  const sudahDaftar = tahap.some((t) => t.sudah_terdaftar);
 
   return (
     <PageShell size="lg">
@@ -89,10 +91,15 @@ export default async function DaftarPage({
           ) : null}
 
           {tersedia.length === 0 ? (
-            <p className="mt-4 rounded-ui border border-dashed border-hunter/50 px-3 py-4 text-sm text-pale-sage/50">
-              Tidak ada tahap yang bisa didaftar saat ini. Lihat status di atas; hubungi panitia
-              bila perlu.
-            </p>
+            <>
+              <p className="mt-4 rounded-ui border border-dashed border-hunter/50 px-3 py-4 text-sm text-pale-sage/50">
+                Tidak ada tahap yang bisa didaftar saat ini. Lihat status di atas; hubungi panitia
+                bila perlu.
+              </p>
+              <div className="mt-4">
+                <KembaliKeDasbor sudahDaftar={sudahDaftar} />
+              </div>
+            </>
           ) : (
             <form action={daftarAction} className="mt-4 space-y-4">
               <div>
@@ -116,9 +123,7 @@ export default async function DaftarPage({
                 >
                   Daftar & buat tagihan
                 </button>
-                <Link href="/peserta" className="text-sm font-semibold text-pale-sage/60 hover:text-mist">
-                  ← Kembali ke dasbor
-                </Link>
+                <KembaliKeDasbor sudahDaftar={sudahDaftar} />
               </div>
             </form>
           )}

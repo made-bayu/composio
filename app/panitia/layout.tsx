@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth";
 import { PanitiaNav } from "@/components/panitia-nav";
@@ -26,17 +25,6 @@ export default async function PanitiaLayout({ children }: { children: ReactNode 
                 <p className="text-xs text-soft-mint/70">{session.displayName}</p>
               </div>
               <PanitiaNav />
-            </WindowFrame>
-
-            <WindowFrame title="publik">
-              <div className="p-2">
-                <Link
-                  href="/tahap"
-                  className="block rounded-ui px-3 py-2.5 text-sm font-semibold text-pale-sage/70 hover:bg-white/5 hover:text-white"
-                >
-                  Lihat halaman tahap
-                </Link>
-              </div>
             </WindowFrame>
           </div>
         </aside>

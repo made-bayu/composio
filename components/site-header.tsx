@@ -50,8 +50,23 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
           </span>
         </Link>
 
-        {/* Public navigation only. Dashboard pages have no Beranda/Tahap. */}
-        {diDasbor ? null : (
+        {/* Public navigation only. Panitia dashboards get a Tahap shortcut. */}
+        {diDasbor && session?.role === "panitia" ? (
+          <nav aria-label="Navigasi panitia" className="flex items-center gap-1">
+            <Link
+              href="/panitia"
+              className={`${navClass(pathname === "/panitia")} max-sm:hidden`}
+            >
+              Dasbor
+            </Link>
+            <Link
+              href="/panitia/tahap"
+              className={navClass(pathname === "/panitia/tahap")}
+            >
+              Tahap
+            </Link>
+          </nav>
+        ) : diDasbor ? null : (
           <nav aria-label="Navigasi utama" className="flex items-center gap-1">
             <Link
               href="/"
@@ -59,12 +74,8 @@ export function SiteHeader({ session }: { session: SessionUser | null }) {
             >
               Beranda
             </Link>
-            <Link href="/tahap" className={navClass(pathname === "/tahap")}>
-              Tahap
-            </Link>
           </nav>
         )}
-
         {/* Public pages: a single Dasbor shortcut. Dashboard pages: account. */}
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {session ? (

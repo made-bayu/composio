@@ -16,6 +16,7 @@ select
   pd.id_peserta,
   ps.nama_peserta,
   ps.asal_sekolah,
+  ps.username_tlx,
   h.skor,
   h.waktu_input,
   dense_rank() over (
@@ -56,7 +57,7 @@ order by tl.id_tahap;
 comment on view v_laporan_keuangan is 'Rekap omzet dan status pembayaran per tahap untuk laporan panitia.';
 
 -- ---------------------------------------------------------------------------
--- Ringkasan tahap untuk halaman publik (/tahap dan carousel Beranda).
+-- Ringkasan tahap untuk carousel Beranda.
 -- ---------------------------------------------------------------------------
 create or replace view v_tahap_ringkas as
 select

@@ -26,7 +26,7 @@ export default async function PanitiaLaporanPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Laporan"
-        subtitle="Rekap keuangan, partisipasi, dan klasemen untuk kebutuhan dokumentasi proyek."
+        subtitle="Rekap keuangan, partisipasi, dan klasemen."
       />
 
       <WindowFrame title="ringkasan-global" bodyClassName="p-5">
@@ -41,7 +41,7 @@ export default async function PanitiaLaporanPage() {
       <WindowFrame title="laporan-keuangan" bodyClassName="p-5">
         <SectionTitle
           title="Keuangan per Tahap"
-          subtitle="Query agregasi GROUP BY dengan FILTER pada status pembayaran."
+          subtitle="Total pendapatan per tahap berdasarkan status pembayaran."
         />
         <div className="space-y-2 md:hidden">
           {laporan.map((l) => (
@@ -140,7 +140,7 @@ export default async function PanitiaLaporanPage() {
       <WindowFrame title="partisipasi-sekolah" bodyClassName="p-5">
         <SectionTitle
           title="Peserta per Sekolah"
-          subtitle="Agregasi pendaftar unik per asal sekolah."
+          subtitle="Jumlah pendaftar unik dari tiap sekolah."
         />
         <ul className="divide-y divide-hunter/40">
           {sekolah.map(([nama, jumlah]) => (
@@ -155,7 +155,7 @@ export default async function PanitiaLaporanPage() {
       <WindowFrame title="klasemen-lengkap" bodyClassName="p-5">
         <SectionTitle
           title="Klasemen Seluruh Tahap"
-          subtitle="Peringkat dihitung dari view, bukan disimpan di tabel (3NF)."
+          subtitle="Peringkat peserta di setiap tahap."
         />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
@@ -165,6 +165,7 @@ export default async function PanitiaLaporanPage() {
                 <th className="py-2">#</th>
                 <th className="py-2">Peserta</th>
                 <th className="py-2">Sekolah</th>
+                <th className="py-2">TLX</th>
                 <th className="py-2 text-right">Skor</th>
               </tr>
             </thead>
@@ -175,6 +176,7 @@ export default async function PanitiaLaporanPage() {
                   <td className="py-2 font-mono-data text-soft-mint">{k.peringkat}</td>
                   <td className="py-2 text-mist">{k.nama_peserta}</td>
                   <td className="py-2 text-pale-sage/60">{k.asal_sekolah}</td>
+                  <td className="py-2 font-mono-data text-xs text-mint/80">{k.username_tlx}</td>
                   <td className="py-2 text-right font-mono-data text-mist">{k.skor}</td>
                 </tr>
               ))}

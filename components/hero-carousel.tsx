@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { rupiah } from "@/lib/format";
 import { WindowFrame } from "@/components/window-frame";
@@ -157,13 +156,6 @@ export function HeroCarousel({ items }: { items: SlideTahap[] }) {
                       </p>
                       <p>mulai {tanggalSingkat(c.tanggal_mulai)}</p>
                     </div>
-                    <Link
-                      href="/tahap"
-                      tabIndex={i === index ? 0 : -1}
-                      className="inline-flex h-8 shrink-0 items-center rounded-[6px] border border-mint/30 bg-mint/10 px-3 text-[11px] font-semibold text-mint hover:bg-mint/20"
-                    >
-                      Lihat tahap →
-                    </Link>
                   </div>
                 </div>
 
@@ -193,7 +185,24 @@ export function HeroCarousel({ items }: { items: SlideTahap[] }) {
       </div>
 
       <div className="flex items-center gap-2 border-t border-hunter/50 bg-chrome/60 px-3 py-2">
-        <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          aria-label="Tahap sebelumnya"
+          className="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
+        >
+          <Chevron arah="kiri" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(index + 1)}
+          aria-label="Tahap berikutnya"
+          className="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
+        >
+          <Chevron arah="kanan" />
+        </button>
+
+        <div className="ml-1 flex items-center gap-1.5">
           {items.map((c, i) => (
             <button
               key={c.id_tahap}
@@ -211,22 +220,6 @@ export function HeroCarousel({ items }: { items: SlideTahap[] }) {
         <span className="ml-auto font-mono-data text-[11px] text-pale-sage/45">
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
-        <button
-          type="button"
-          onClick={() => go(index - 1)}
-          aria-label="Tahap sebelumnya"
-          className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
-        >
-          <Chevron arah="kiri" />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(index + 1)}
-          aria-label="Tahap berikutnya"
-          className="grid h-6 w-6 place-items-center rounded-[4px] border border-hunter/60 text-pale-sage/60 hover:bg-white/5 hover:text-mist"
-        >
-          <Chevron arah="kanan" />
-        </button>
       </div>
     </WindowFrame>
   );

@@ -23,7 +23,7 @@ export default async function PanitiaTahapPage() {
       </WindowFrame>
 
       <WindowFrame title="daftar-tahap" bodyClassName="p-5">
-        <SectionTitle title={`Tahap (${rows.length})`} subtitle="Sumber: view v_tahap_ringkas." />
+        <SectionTitle title={`Tahap (${rows.length})`} subtitle="Babak lomba beserta jumlah pendaftar." />
         {rows.length === 0 ? (
           <Empty>Belum ada tahap lomba.</Empty>
         ) : (

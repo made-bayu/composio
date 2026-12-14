@@ -42,6 +42,20 @@
     scroll-behavior: smooth;
   }
 
+  /* The grid layer is absolutely positioned and must never widen the page. */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  /* Honour the OS reduced-motion setting for every anchor jump. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   html {
     color-scheme: dark;
   }
@@ -118,10 +132,74 @@
 
   /* Subtle square tiling for dark hero backgrounds. */
   .bg-grid-tiles {
+    /* The sweep pseudo-element is translated past both edges; without clipping
+       here it would widen the scrollable area and let the page pan sideways. */
+    overflow: hidden;
     background-image:
       linear-gradient(to right, rgba(116, 198, 157, 0.09) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(116, 198, 157, 0.09) 1px, transparent 1px);
     background-size: 80px 80px;
+  }
+
+  /*
+   * Periodic white sweep travelling across the grid.
+   *
+   * The band is a full-width element whose gradient holds the bright core in the
+   * middle with wide transparent tails. It moves with `transform` rather than
+   * `background-position`: animating a gradient's position resamples the image
+   * every frame and bands on mobile GPUs, while a transform is composited as-is.
+   *
+   * Because the element is exactly as wide as the grid layer, percentages in
+   * `translateX` are percentages of the layer, so a travel from +100% to -100%
+   * parks the band wholly outside the layer at both ends — on any screen size,
+   * and without the `100vw` scrollbar gap that left a sliver on screen.
+   */
+  .bg-grid-tiles::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(255, 255, 255, 0.015) 16%,
+      rgba(255, 255, 255, 0.045) 26%,
+      rgba(255, 255, 255, 0.09) 34%,
+      rgba(255, 255, 255, 0.14) 41%,
+      rgba(255, 255, 255, 0.19) 46%,
+      rgba(255, 255, 255, 0.22) 50%,
+      rgba(255, 255, 255, 0.19) 54%,
+      rgba(255, 255, 255, 0.14) 59%,
+      rgba(255, 255, 255, 0.09) 66%,
+      rgba(255, 255, 255, 0.045) 74%,
+      rgba(255, 255, 255, 0.015) 84%,
+      transparent 100%
+    );
+    transform: translateX(110%);
+    animation: grid-sweep 8s linear infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes grid-sweep {
+  /* Fully off the right edge. */
+  0% {
+    transform: translateX(110%);
+  }
+  /* Fully off the left edge, with margin for the scrollbar gap. */
+  62% {
+    transform: translateX(-110%);
+  }
+  /* Rest outside the viewport before the cycle restarts. */
+  100% {
+    transform: translateX(-110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-grid-tiles::after {
+    animation: none;
+    opacity: 0;
   }
 }
 

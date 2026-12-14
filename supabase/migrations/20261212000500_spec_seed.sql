@@ -7,19 +7,19 @@ begin;
 -- ---------------------------------------------------------------------------
 -- Peserta (10)
 -- ---------------------------------------------------------------------------
-insert into peserta (id_peserta, nama_peserta, asal_sekolah, email, no_telepon, tanggal_daftar)
+insert into peserta (id_peserta, nama_peserta, asal_sekolah, email, no_telepon, username_tlx, tanggal_daftar)
 overriding system value
 values
-  (1,  'Anindya Prameswari', 'SMAN 1 Surabaya',   'anindya.prameswari@example.com', '081230000001', '2026-11-20 09:10:00+07'),
-  (2,  'Bagas Prakoso',      'SMAN 2 Surabaya',   'bagas.prakoso@example.com',      '081230000002', '2026-11-20 10:25:00+07'),
-  (3,  'Citra Maharani',     'SMAN 5 Surabaya',   'citra.maharani@example.com',     '081230000003', '2026-11-21 08:40:00+07'),
-  (4,  'Dimas Saputra',      'SMAN 1 Sidoarjo',   'dimas.saputra@example.com',      '081230000004', '2026-11-21 13:05:00+07'),
-  (5,  'Elina Kusuma',       'SMAN 3 Malang',     'elina.kusuma@example.com',       '081230000005', '2026-11-22 19:30:00+07'),
-  (6,  'Fajar Ramadhan',     'SMAN 1 Gresik',     'fajar.ramadhan@example.com',     '081230000006', '2026-11-23 07:55:00+07'),
-  (7,  'Gita Larasati',      'SMAN 2 Sidoarjo',   'gita.larasati@example.com',      '081230000007', '2026-11-24 15:15:00+07'),
-  (8,  'Harya Wibowo',       'SMAN 1 Mojokerto',  'harya.wibowo@example.com',       '081230000008', '2026-11-25 11:00:00+07'),
-  (9,  'Intan Permata',      'SMAN 4 Surabaya',   'intan.permata@example.com',      '081230000009', '2026-11-26 16:45:00+07'),
-  (10, 'Joko Santoso',       'SMAN 1 Lamongan',   'joko.santoso@example.com',       '081230000010', '2026-11-27 20:20:00+07');
+  (1,  'Anindya Prameswari', 'SMAN 1 Surabaya',   'anindya.prameswari@example.com', '081230000001', 'anindya_pr',   '2026-11-20 09:10:00+07'),
+  (2,  'Bagas Prakoso',      'SMAN 2 Surabaya',   'bagas.prakoso@example.com',      '081230000002', 'bagas.prakoso', '2026-11-20 10:25:00+07'),
+  (3,  'Citra Maharani',     'SMAN 5 Surabaya',   'citra.maharani@example.com',     '081230000003', 'citra_mhr',    '2026-11-21 08:40:00+07'),
+  (4,  'Dimas Saputra',      'SMAN 1 Sidoarjo',   'dimas.saputra@example.com',      '081230000004', 'dimassptr',    '2026-11-21 13:05:00+07'),
+  (5,  'Elina Kusuma',       'SMAN 3 Malang',     'elina.kusuma@example.com',       '081230000005', 'elina.kusuma', '2026-11-22 19:30:00+07'),
+  (6,  'Fajar Ramadhan',     'SMAN 1 Gresik',     'fajar.ramadhan@example.com',     '081230000006', 'fajar.rmd',    '2026-11-23 07:55:00+07'),
+  (7,  'Gita Larasati',      'SMAN 2 Sidoarjo',   'gita.larasati@example.com',      '081230000007', 'gita_lrs',     '2026-11-24 15:15:00+07'),
+  (8,  'Harya Wibowo',       'SMAN 1 Mojokerto',  'harya.wibowo@example.com',       '081230000008', 'haryawbw',     '2026-11-25 11:00:00+07'),
+  (9,  'Intan Permata',      'SMAN 4 Surabaya',   'intan.permata@example.com',      '081230000009', 'intan.permata', '2026-11-26 16:45:00+07'),
+  (10, 'Joko Santoso',       'SMAN 1 Lamongan',   'joko.santoso@example.com',       '081230000010', 'jokosantoso',  '2026-11-27 20:20:00+07');
 
 -- ---------------------------------------------------------------------------
 -- Panitia (3)

@@ -31,6 +31,7 @@ Postgres: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
 | `20261212000300_spec_views.sql` | `v_klasemen`, `v_laporan_keuangan`, `v_tahap_ringkas` |
 | `20261212000400_spec_routines.sql` | 2 functions, 2 procedures, 2 triggers |
 | `20261212000500_spec_seed.sql` | 10 peserta, 2 tahap, 3 panitia, 16 pendaftaran, 16 pembayaran, 12 hasil, 13 akun |
+| `20261213000100_add_username_tlx.sql` | Additive: backfills and constrains `peserta.username_tlx` on an existing database, then recreates `v_klasemen` |
 
 The superseded 16-table migrations live in `.backup/migrations-legacy/` and are
 **not** replayed. They are kept only as a historical reference.
@@ -39,7 +40,7 @@ The superseded 16-table migrations live in `.backup/migrations-legacy/` and are
 
 | Table | Purpose |
 |---|---|
-| `peserta` | Individual SMA student. `email` UNIQUE, format CHECK via `position` |
+| `peserta` | Individual SMA student. `email` UNIQUE (format CHECK via `position`); `username_tlx` UNIQUE, the TLX account used to solve the problems |
 | `tahap_lomba` | Stage (Penyisihan Online / Final Offline); holds `biaya_pendaftaran` and `kuota_lolos` |
 | `panitia` | Committee member who verifies payments and inputs scores |
 | `pendaftaran` | M:N bridge peserta × tahap. `UNIQUE (id_peserta, id_tahap)` blocks duplicates |
@@ -57,7 +58,7 @@ in 3NF. There is no revenue column either; revenue is aggregated from
 |---|---|
 | `v_klasemen` | Per-stage standings via `DENSE_RANK() OVER (PARTITION BY id_tahap ORDER BY skor DESC, waktu_input)` |
 | `v_laporan_keuangan` | Revenue per stage: registrants, Lunas/Pending/Ditolak counts, omzet, potential omzet, average payment |
-| `v_tahap_ringkas` | Stage summary for `/tahap` and the Beranda carousel |
+| `v_tahap_ringkas` | Stage summary for the Beranda carousel |
 
 ## Functions, procedures, triggers
 

@@ -29,6 +29,9 @@ function readPeserta(formData: FormData): PesertaInput {
       .trim()
       .toLowerCase(),
     no_telepon: String(formData.get("no_telepon") ?? "").trim(),
+    username_tlx: String(formData.get("username_tlx") ?? "")
+      .trim()
+      .toLowerCase(),
   };
 }
 
@@ -120,6 +123,15 @@ export async function simpanPesertaAction(
   }
   if (!input.no_telepon) {
     return { error: "Nomor telepon wajib diisi." };
+  }
+  if (!input.username_tlx) {
+    return { error: "Username TLX wajib diisi." };
+  }
+  if (!/^[a-z0-9][a-z0-9._]{2,29}$/.test(input.username_tlx)) {
+    return {
+      error:
+        "Username TLX hanya boleh huruf kecil, angka, titik, dan garis bawah (3–30 karakter, diawali huruf/angka).",
+    };
   }
 
   try {

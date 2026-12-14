@@ -14,8 +14,8 @@ export type TahapPublik = {
 
 export type StatistikBeranda = {
   jumlah_peserta: number;
-  jumlah_pendaftaran: number;
-  omzet_lunas: string;
+  jumlah_sekolah: number;
+  jumlah_finalis: number;
 };
 
 export const GAMBAR_TAHAP = "/cabang/competitive-programming-3.webp";
@@ -31,15 +31,18 @@ export async function getTahapPublik(): Promise<TahapPublik[]> {
   );
 }
 
+/**
+ * Public-facing figures only. Revenue stays in the panitia dashboard.
+ */
 export async function getStatistikBeranda(): Promise<StatistikBeranda> {
   const row = await queryOne<StatistikBeranda>(
     `select (select count(*)::int from peserta) as jumlah_peserta,
-            (select count(*)::int from pendaftaran) as jumlah_pendaftaran,
-            coalesce((
-              select sum(jumlah_bayar)
-                from pembayaran
-               where status_verifikasi = 'Lunas'
-            ), 0)::text as omzet_lunas`,
+            (select count(distinct asal_sekolah)::int from peserta) as jumlah_sekolah,
+            (select count(pd.id_pendaftaran)::int
+               from pendaftaran pd
+               join tahap_lomba tl on tl.id_tahap = pd.id_tahap
+              where tl.mode_pelaksanaan = 'Offline'
+                and pd.status_pendaftaran = 'Terdaftar') as jumlah_finalis`,
   );
-  return row ?? { jumlah_peserta: 0, jumlah_pendaftaran: 0, omzet_lunas: "0" };
+  return row ?? { jumlah_peserta: 0, jumlah_sekolah: 0, jumlah_finalis: 0 };
 }

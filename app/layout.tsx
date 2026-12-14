@@ -52,7 +52,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-pine text-mist">
         <SiteHeader session={session} />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 flex flex-col">{children}</main>
         <SiteFooter />
       </body>
     </html>

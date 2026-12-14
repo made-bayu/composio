@@ -6,6 +6,7 @@ export type ProfilPeserta = {
   asal_sekolah: string;
   email: string;
   no_telepon: string;
+  username_tlx: string;
   tanggal_daftar: string;
 };
 
@@ -49,7 +50,7 @@ export type RingkasanPeserta = {
 
 export async function getProfilPeserta(idPeserta: number): Promise<ProfilPeserta | null> {
   return queryOne<ProfilPeserta>(
-    `select id_peserta, nama_peserta, asal_sekolah, email, no_telepon,
+    `select id_peserta, nama_peserta, asal_sekolah, email, no_telepon, username_tlx,
             tanggal_daftar::text
        from peserta
       where id_peserta = $1`,
